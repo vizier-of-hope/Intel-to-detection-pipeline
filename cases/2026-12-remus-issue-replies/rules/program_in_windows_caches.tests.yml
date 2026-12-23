@@ -1,0 +1,22 @@
+evidence:
+  - 'The script saves an archive below %LOCALAPPDATA%\Microsoft\Windows\Caches'
+positives:
+  - name: payload from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Microsoft\Windows\Caches\1a2b3c4d\data\runtime.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: '"C:\Users\kim\AppData\Local\Microsoft\Windows\Caches\1a2b3c4d\data\runtime.exe"'
+negatives:
+  - name: app store alias in a neighbouring directory
+    origin: synthetic
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Microsoft\WindowsApps\python.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'python.exe'
+  - name: OneDrive in local AppData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Users\user\AppData\Local\Microsoft\OneDrive\OneDrive.exe'
+      ParentImage: 'C:\Users\user\AppData\Local\Microsoft\OneDrive\Update\OneDriveSetup.exe'
+      CommandLine: ' /updateInstalled /background'

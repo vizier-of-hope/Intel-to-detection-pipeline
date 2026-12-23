@@ -77,7 +77,9 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
     windows = {"product": "windows"}
 
     if domains := [i for i in accepted if i.type == "domain"]:
-        names = [i.value.encode("idna").decode() for i in domains]
+        listed = [i.value.encode("idna").decode() for i in domains]
+        # The rule matches subdomains anyway, so naming them next to their parent adds nothing.
+        names = [n for n in listed if not any(n.endswith(f".{parent}") for parent in listed)]
         host = _host_event(baseline, "dns_query", "QueryName") or {}
         origin = "transplant" if host else "synthetic"
         tests = {

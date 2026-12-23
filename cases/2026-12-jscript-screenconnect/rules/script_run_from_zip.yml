@@ -1,0 +1,32 @@
+title: Script Opened From Inside A ZIP Archive
+id: dd20f2ee-d9a3-5293-9975-dfc3469b2f02
+status: experimental
+description: |
+  Detects a .js or .wsf script that the user started from within a ZIP archive. Windows Explorer
+  then extracts it to a folder in Temp whose name contains the archive's name, .zip included.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-17-JScript-dropper-leads-to-RMM-software.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\explorer.exe'
+    Image|endswith: '\wscript.exe'
+    CommandLine|contains|all:
+      - '\Temp\'
+      - '.zip'
+  script:
+    CommandLine|contains:
+      - '.js'
+      - '.wsf'
+  condition: selection and script
+falsepositives:
+  - Administrators who open scripts straight from an archive
+level: high

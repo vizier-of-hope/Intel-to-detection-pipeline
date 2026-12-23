@@ -1,0 +1,25 @@
+evidence:
+  - 'It adds a Run key value named "OneDrive " with a space at the end'
+positives:
+  - name: persistence from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\kim\AppData\Local\Nodejs\node.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\OneDrive '
+      Details: 'C:\Users\kim\AppData\Local\Nodejs\node.exe'
+negatives:
+  - name: the real OneDrive entry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\kim\AppData\Local\Microsoft\OneDrive\OneDrive.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\OneDrive'
+      Details: '"C:\Users\kim\AppData\Local\Microsoft\OneDrive\OneDrive.exe" /background'
+  - name: Discord adds its Run key
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\SysWOW64\reg.exe'
+      TargetObject: 'HKU\S-1-5-21-1992711665-1655669231-58201500-1000\Software\Microsoft\Windows\CurrentVersion\Run\Discord'
+      Details: 'C:\Users\User\AppData\Local\Discord\Update.exe --processStart Discord.exe'

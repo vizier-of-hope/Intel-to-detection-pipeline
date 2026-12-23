@@ -3,8 +3,9 @@ from hashlib import sha256
 import pytest
 import yaml
 
-from i2d import generate, indicators, pipeline
+from i2d import gates, generate, indicators, pipeline
 from i2d.extract import extract
+from i2d.models import Outcome
 
 from .conftest import AS_OF, KNOWN_GOOD
 
@@ -51,6 +52,16 @@ def test_events_are_real_ones_with_only_the_indicator_replaced(built):
     event = tests["positives"][0]["event"]
     assert tests["positives"][0]["origin"] == "transplant"
     assert {k for k in event if event[k] != original.get(k)} == {"QueryName"}
+
+
+def test_subdomains_are_covered_by_their_parent(make_report, baseline):
+    report = make_report("# Indicators\n- evil-host[.]com\n- cdn.evil-host[.]com\n- cdn.other-host[.]net")
+    found = extract(report)
+    indicators.validate(found, report, pipeline.load_policy(), AS_OF, [], None, baseline)
+    ((_, rule, tests),) = generate.build(found, report, baseline)
+    assert yaml.safe_load(rule)["detection"]["selection_exact"]["QueryName"] == ["evil-host.com", "cdn.other-host.net"]
+    context = gates.Context(report, found, baseline, pipeline.load_policy())
+    assert gates.check(rule, tests, "r.yml", "indicator", context).outcome is Outcome.VALIDATED
 
 
 def test_url_wildcards_are_literal(built):

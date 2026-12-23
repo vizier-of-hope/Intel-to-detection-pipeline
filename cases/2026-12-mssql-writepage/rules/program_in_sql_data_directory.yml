@@ -1,0 +1,26 @@
+title: Program Started From The SQL Server Data Directory
+id: dc8238c5-980f-54e8-ba77-9717f3fa34a2
+status: experimental
+description: |
+  Detects any program started from MSSQL\DATA. That directory holds database files. The attacker
+  could write there through SQL Server itself and started loaders and a renamed cmd.exe from it.
+  Data directories moved to another path are not covered.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-17-attack-on-exposed-MSSQL-server.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1505.001
+  - attack.stealth
+  - attack.t1036.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains: '\MSSQL\DATA\'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

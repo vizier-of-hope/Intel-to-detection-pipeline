@@ -1,0 +1,23 @@
+title: Program Started From The Windows Caches Directory
+id: dc26627e-596e-54bf-9c99-6fc7912075e8
+status: experimental
+description: |
+  Detects programs started from AppData\Local\Microsoft\Windows\Caches. Windows keeps only database
+  files there. RemusStealer is unpacked to it.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-22-(Tuesday)-Remus-Stealer-Activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains: '\AppData\Local\Microsoft\Windows\Caches\'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

@@ -22,11 +22,11 @@ pip install -e '.[dev]'
 ```
 
 ```bash
-i2d run cases/2026-12-clickfix-nodejs --as-of 2026-12-23
+i2d run cases/* --as-of 2026-12-23
 ```
 
-The example is a real campaign: a ClickFix lure that installs a Node.js backdoor, published by Unit 42 on
-2026-12-18. Results go to `build/<case id>/`:
+That validates the eight cases below, all real attacks that Palo Alto Networks Unit 42 published in December 2026. It
+takes about half a minute. Results go to `build/<case id>/`:
 
 | File | Content |
 | --- | --- |
@@ -39,17 +39,33 @@ The example is a real campaign: a ClickFix lure that installs a Node.js backdoor
 Rejected rules are explained in `validation.md` and never written. The exit status is 0 if nothing was rejected, 1 if a
 rule or the report was, and 2 if the harness could not run.
 
-Leave out `--as-of` in daily use. It pins the date for the example, whose IP addresses expire on 2027-03-09.
+Leave out `--as-of` in daily use. It pins the date for the examples, whose IP addresses expire from January 2027 on.
+
+## The cases
+
+| Case | Attack | Behaviour the rules look for |
+| --- | --- | --- |
+| `2026-12-clickfix-nodejs` | Hacked website, pasted msiexec command, Node.js backdoor | look-alike letters in msiexec switches, silent VBScript launcher |
+| `2026-12-iso-valleyrat` | Disk image sent by chat, DLL side-loading, ValleyRAT | fake EdgeUpdate directory, `VSPMsg.dll` in ProgramData |
+| `2026-12-jscript-screenconnect` | Fake tax document, script that repairs its own persistence, ScreenConnect | script run from a ZIP, silent script in a scheduled task |
+| `2026-12-mirth-cve-2026-128050` | Healthcare servers exploited within 13 hours of disclosure | shell started by the Mirth service, search for AWS keys |
+| `2026-12-mssql-writepage` | SQL Server password guessing, DLL written through the database | programs in `MSSQL\DATA`, downloads through xp_cmdshell, fake Defender names |
+| `2026-12-remus-issue-replies` | Fake fixes in replies to bug reports, RemusStealer | PowerShell that assembles a download address, programs in the Windows cache |
+| `2026-12-teams-mister-shell` | Fake IT support on Teams, Quick Assist, Mister Shell and EtherRAT | batch file in a Run key, download of a portable Node.js |
+| `2026-12-tonrat-hospitality` | Photo archives for hotels, shortcut files, TonRAT | Run key `OneDrive` with a trailing space, hidden variables in cmd |
+
+Some indicators in these cases are left in review on purpose, for example an attacker's server on shared Azure hosting and
+C2 addresses last seen between May and August. They need a decision from someone on your team.
 
 ## How indicators are validated
 
 | Check | Catches |
 | --- | --- |
 | form | private and reserved addresses, truncated hashes, domains that cannot be registered |
-| assertion | things the report only mentions: its own citations, vendor names, file names, JA3 values, commit ids |
+| assertion | things the report only mentions: its own citations, vendor names, file names, JA3 values, commit ids, and legitimate tools and services that were abused |
 | warninglist | public DNS, CDNs, popular sites, hashes of empty or common files ([MISP warninglists](https://github.com/MISP/misp-warninglists)) |
 | known-good | values that occur in the clean baseline |
-| age | infrastructure last seen too long ago |
+| age | infrastructure last seen too long ago; a "last seen" date next to an indicator counts before the report's own |
 | corroboration | a weak source with nobody to confirm it, sources that disagree, and "confirmation" that merely repeats this report |
 
 The verdict follows the worst finding: **accepted**, **review** or **rejected**.
@@ -172,7 +188,8 @@ queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a tes
   report, not from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
 - **It is not your false-positive rate.** That needs your own baseline.
 - Splunk queries are converted and checked for errors, but never executed on Splunk.
-- There is no packaged baseline for proxy or module-load logs, so rules for those are provisional at best.
+- There is no packaged baseline for proxy, module-load or PowerShell script logs, so rules for those are provisional at
+  best.
 - The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
   live services.
 - Only Windows/Sysmon rules get field mappings. Correlation rules are not supported.
@@ -181,6 +198,10 @@ queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a tes
 
 ```bash
 pytest
+```
+
+```bash
+i2d run cases/* --as-of 2026-12-23
 ```
 
 `tests/test_gates.py` takes one sound rule, breaks one thing at a time, and requires the responsible gate to object. To

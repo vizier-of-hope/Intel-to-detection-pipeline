@@ -1,0 +1,29 @@
+title: PowerShell Runs A Download From An Assembled Address
+id: df22ce51-522c-5751-a735-2eea82a556ab
+status: experimental
+description: |
+  Detects PowerShell that builds an address with the format operator, downloads it with irm and runs
+  the answer with iex. Needs script block logging (event ID 4104).
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-22-(Tuesday)-Remus-Stealer-Activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.stealth
+  - attack.t1027.010
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+      - 'iex'
+      - 'irm'
+      - '{0}'
+      - '" -f "'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

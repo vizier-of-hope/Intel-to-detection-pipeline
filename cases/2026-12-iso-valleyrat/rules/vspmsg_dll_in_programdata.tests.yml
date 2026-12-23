@@ -1,0 +1,20 @@
+evidence:
+  - 'the malware copies the signed program, VSPMsg.dll and config.log to a random folder'
+  - 'VSPMsg.dll is also the name of a legitimate library'
+positives:
+  - name: copy from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\ProgramData\EdgeUpdate\a1b2c3d4\VSPMsg.dll'
+negatives:
+  - name: the legitimate library
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      TargetFilename: 'C:\Program Files\Microsoft Visual Studio\2022\Common7\VSPMsg.dll'
+  - name: another DLL in ProgramData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Program Files (x86)\Avira\Antivirus\update.exe'
+      TargetFilename: 'C:\ProgramData\Avira\Antivirus\BACKUP\aebb.dll'

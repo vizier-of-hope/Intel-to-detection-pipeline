@@ -1,0 +1,34 @@
+evidence:
+  - 'A scheduled task runs `wscript.exe //B` on that second script every three minutes'
+positives:
+  - name: watchdog from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'wscript.exe //B "C:\Users\kim\AppData\Local\ComponentCache\SchemaSync\WorkspaceCatalogSync_{9DDC623C-7454-454C-9AC2-F22D0F2594EF}.js"'
+negatives:
+  - name: scheduled script that may show messages
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'wscript.exe "C:\Tools\cleanup.js"'
+  - name: scheduled VBScript
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'wscript.exe //B "C:\Tools\cleanup.vbs"'
+  - name: console script host
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cscript.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'cscript.exe //B "C:\Tools\cleanup.js"'
+  - name: silent script started by a logon script
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\System32\userinit.exe'
+      CommandLine: 'wscript.exe //B "C:\Tools\drives.js"'

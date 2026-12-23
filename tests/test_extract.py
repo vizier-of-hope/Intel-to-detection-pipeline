@@ -14,6 +14,7 @@ from i2d.extract import extract, refang, scan_line
         ("hXXp://EVIL-host[.]com/CaseKept", [("url", "http://evil-host.com/CaseKept")]),
         ("evil-host[.]com/gate.php", [("url", "evil-host.com/gate.php")]),
         ("212[.]192.241.72/bins/dark.arm5", [("url", "212.192.241.72/bins/dark.arm5")]),
+        ("hxxps[:]//evil-host[.]com\u2014the same server", [("url", "https://evil-host.com")]),
         ("*.evil-host[.]com", [("domain", "evil-host.com")]),
         ("ops[@]evil-host[.]com", [("email", "ops@evil-host.com")]),
         ("45.9.148[.]93:8080", [("ipv4", "45.9.148.93")]),

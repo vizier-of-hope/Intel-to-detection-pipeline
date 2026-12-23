@@ -1,0 +1,29 @@
+evidence:
+  - 'another hidden process with `node.exe -e`'
+  - 'unpack it with tar.exe to %LOCALAPPDATA%\Nodejs'
+positives:
+  - name: hidden process from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Nodejs\node.exe'
+      ParentImage: 'C:\Users\kim\AppData\Local\Nodejs\node.exe'
+      CommandLine: '"C:\Users\kim\AppData\Local\Nodejs\node.exe" -e "setInterval(()=>{},1000)"'
+negatives:
+  - name: Node.js installed for everyone
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\nodejs\node.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'node.exe -e "console.log(1)"'
+  - name: script file
+    origin: synthetic
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Nodejs\node.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'node.exe server.js'
+  - name: another program with -e
+    origin: synthetic
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Programs\Python\python.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'python.exe tool.py -e x'

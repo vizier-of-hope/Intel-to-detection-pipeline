@@ -12,8 +12,8 @@ from datetime import date, timedelta
 
 from .baseline import Baseline
 from .corroborate import is_independent
-from .extract import HASHES, parse_ip, url_host
-from .models import Indicator, Status, Verdict
+from .extract import HASHES, parse_ip, refang, url_host
+from .models import Indicator, Occurrence, Status, Verdict
 from .reference import split_domain, warninglist_hits
 from .report import Report
 
@@ -24,7 +24,12 @@ _FILE_TLDS = {"zip", "mov", "sh", "py", "pl", "rs", "md", "so", "ps", "one", "ap
 _HASH_WORDS = re.compile(r"\b(hash(es)?|md5|sha-?1|sha-?256|samples?)\b", re.I)
 # Hex strings and addresses that identify something other than a file or a sender.
 _NOT_AN_IOC = re.compile(r"\b(commit|thumbprint|serial( number)?|imphash|ja3s?|jarm|ssdeep|message-id|boundary"
-                         r"|(xor|aes|decryption|encryption|api) key|with key|token|guid|bot ?id)\b", re.I)  # fmt: skip
+                         r"|(xor|aes|decryption|encryption|api) key|with key|token|guid|bot ?id"
+                         r"|identifiers?)\b", re.I)  # fmt: skip
+# The author vouching for a value: attackers abuse real tools and services too.
+_VOUCHED = re.compile(r"\b(legitimate|benign(?! (?:signed|decoy))|not (?:inherently )?malicious"
+                      r"|(?:do|should) not (?:be )?block)", re.I)  # fmt: skip
+_LAST_SEEN = re.compile(r"\b(?:last (?:seen|active|observed)|live as of)\D{0,4}(\d{4}-\d\d-\d\d)", re.I)
 
 
 def _check_form(ind: Indicator) -> None:
@@ -64,6 +69,13 @@ def _check_form(ind: Indicator) -> None:
             ind.add("form", PASS, f"registrable domain {registrable}")
 
 
+def _near(ind: Indicator, occurrence: Occurrence) -> str:
+    """What the report says right around a value. A long line may discuss several."""
+    text = refang(occurrence.text)
+    at = max(text.lower().find(ind.value.lower()), 0)
+    return text[max(at - 60, 0) : at] + " " + text[at + len(ind.value) : at + len(ind.value) + 120]
+
+
 def _check_assertion(ind: Indicator, defangs: bool) -> None:
     """Does the report actually claim this is malicious, or merely mention it?"""
     is_hash = ind.type in HASHES.values()
@@ -77,6 +89,11 @@ def _check_assertion(ind: Indicator, defangs: bool) -> None:
     text = " ".join(f"{o.section} {o.text}" for o in asserting)
     if (is_hash or ind.type == "email") and (match := _NOT_AN_IOC.search(text)):
         ind.add("assertion", FAIL, f"described as '{match[0]}' ({where})")
+        return
+    vouched = next((m[0] for o in asserting if (m := _VOUCHED.search(_near(ind, o)))), None)
+    if vouched or (is_hash and contexts == {"benign"}):
+        reason = f"described as '{vouched}'" if vouched else f"listed under '{asserting[0].section}'"
+        ind.add("assertion", WARN, f"{reason}: abused by the attacker, but not theirs ({where})")
         return
     if is_hash:
         labelled = _HASH_WORDS.search(text)
@@ -144,10 +161,23 @@ def _check_known_good(ind: Indicator, baseline: Baseline | None) -> None:
         ind.add("known-good", WARN, f"occurs {seen} time(s) in known-good telemetry")
 
 
+def _own_last_seen(ind: Indicator, as_of: date) -> date | None:
+    """The date the report gives for this very indicator, such as 'last seen 2026-05-20'."""
+    dates = []
+    for text in (_near(ind, o) for o in ind.occurrences):
+        for match in _LAST_SEEN.finditer(text):
+            try:
+                dates.append(date.fromisoformat(match[1]))
+            except ValueError:
+                continue
+    return max((d for d in dates if d <= as_of), default=None)
+
+
 def _check_age(ind: Indicator, last_seen: date | None, as_of: date, max_age: dict) -> None:
     limit = max_age.get(ind.type)
     if limit is None:
         return
+    last_seen = _own_last_seen(ind, as_of) or last_seen
     if last_seen is None:
         ind.add("age", WARN, "the report does not say when this was seen")
         return

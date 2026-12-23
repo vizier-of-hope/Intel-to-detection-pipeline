@@ -1,0 +1,34 @@
+evidence:
+  - 'uses curl.exe to download node-v18.19.0-win-x64.zip to the Temp folder'
+positives:
+  - name: download from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'curl.exe -s -L -o C:\Users\kim\AppData\Local\Temp\CCvnTryj_hLYRa2Qw27_11629.zip https://nodejs.org/dist/v18.19.0/node-v18.19.0-win-x64.zip'
+negatives:
+  - name: source code instead of the Windows package
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'curl.exe -O https://nodejs.org/dist/v18.19.0/node-v18.19.0.tar.gz'
+  - name: another tool's Windows package
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'curl.exe -O https://intranet.example.com/agent-2.1-win-x64.zip'
+  - name: version manager runs curl itself
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Program Files\Volta\volta.exe'
+      CommandLine: 'curl.exe -s -L -o C:\Users\kim\AppData\Local\Temp\CCvnTryj_hLYRa2Qw27_11629.zip https://nodejs.org/dist/v18.19.0/node-v18.19.0-win-x64.zip'
+  - name: another download program
+    origin: synthetic
+    event:
+      Image: 'C:\Tools\wget.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'wget.exe -s -L -o C:\Users\kim\AppData\Local\Temp\CCvnTryj_hLYRa2Qw27_11629.zip https://nodejs.org/dist/v18.19.0/node-v18.19.0-win-x64.zip'

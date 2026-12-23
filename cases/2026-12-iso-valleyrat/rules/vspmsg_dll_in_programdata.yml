@@ -1,0 +1,25 @@
+title: VSPMsg.dll Written To ProgramData
+id: f80d12d0-42bd-5ac4-9d57-17f5038753a7
+status: experimental
+description: |
+  Detects a file named VSPMsg.dll written below ProgramData. The legitimate library of that name
+  is installed with its program. ValleyRAT puts its loader there to be side-loaded.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-15-Side-loading-activity-for-blockchain-staged-loader.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.execution
+  - attack.t1574.001
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: '\ProgramData\'
+    TargetFilename|endswith: '\VSPMsg.dll'
+  condition: selection
+falsepositives:
+  - Installers that unpack Visual Studio components to ProgramData
+level: high

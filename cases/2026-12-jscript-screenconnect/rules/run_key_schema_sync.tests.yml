@@ -1,0 +1,32 @@
+evidence:
+  - 'a Run key value named WorkspaceCatalogSync_{GUID} or SchemaIndexBroker_{GUID}'
+positives:
+  - name: value from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\wscript.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\WorkspaceCatalogSync_{9DDC623C-7454-454C-9AC2-F22D0F2594EF}'
+      Details: 'wscript.exe //B "C:\Users\kim\AppData\Local\ComponentCache\SchemaSync\WorkspaceCatalogSync_{9DDC623C-7454-454C-9AC2-F22D0F2594EF}.js"'
+  - name: name used by other samples
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\wscript.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\SchemaIndexBroker_{9DDC623C-7454-454C-9AC2-F22D0F2594EF}'
+      Details: 'wscript.exe //B "C:\Users\kim\AppData\Local\ComponentCache\SchemaSync\SchemaIndexBroker_{9DDC623C-7454-454C-9AC2-F22D0F2594EF}.js"'
+negatives:
+  - name: Discord adds its Run key
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\SysWOW64\reg.exe'
+      TargetObject: 'HKU\S-1-5-21-1992711665-1655669231-58201500-1000\Software\Microsoft\Windows\CurrentVersion\Run\Discord'
+      Details: 'C:\Users\User\AppData\Local\Discord\Update.exe --processStart Discord.exe'
+  - name: same name outside the Run key
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\wscript.exe'
+      TargetObject: 'HKU\S-1-5-21-1\Software\Vendor\WorkspaceCatalogSync_{9DDC623C-7454-454C-9AC2-F22D0F2594EF}'
+      Details: '1'

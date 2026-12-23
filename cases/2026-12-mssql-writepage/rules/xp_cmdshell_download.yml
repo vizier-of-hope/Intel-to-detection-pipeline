@@ -1,0 +1,27 @@
+title: SQL Server Command Shell Runs A Download
+id: 877259f8-051e-52d6-91b5-9ece9e86d685
+status: experimental
+description: |
+  Detects cmd.exe started by SQL Server with a URL on its command line. xp_cmdshell runs commands
+  this way, and the attacker used it to download files with curl.exe and PowerShell.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-17-attack-on-exposed-MSSQL-server.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.003
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\sqlservr.exe'
+    Image|endswith: '\cmd.exe'
+    CommandLine|contains: '://'
+  condition: selection
+falsepositives:
+  - Database jobs that call web services through xp_cmdshell
+level: high

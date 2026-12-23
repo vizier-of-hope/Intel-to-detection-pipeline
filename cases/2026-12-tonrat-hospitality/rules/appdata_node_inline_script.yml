@@ -1,0 +1,25 @@
+title: Node.js In Local AppData Runs An Inline Script
+id: 300c7d2e-2d49-513b-b2f7-15120e11dd30
+status: experimental
+description: |
+  Detects node.exe below AppData\Local started with -e, which runs a script given on the command
+  line. TonRAT brings its own copy of Node.js and hides its main process this way.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-11-TonRAT-campaign.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains: '\AppData\Local\'
+    Image|endswith: '\node.exe'
+    CommandLine|contains: ' -e '
+  condition: selection
+falsepositives:
+  - Developers who installed Node.js for themselves only
+level: medium

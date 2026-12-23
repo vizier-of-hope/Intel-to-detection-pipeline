@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -61,12 +61,12 @@ class Context:
     baseline: Baseline
     policy: dict
     elastic: ElasticEngine | None = None
-    _sqlite: dict[str, SqliteEngine] = field(default_factory=dict)
 
     def baseline_sqlite(self, category: str) -> SqliteEngine:
-        if category not in self._sqlite:
-            self._sqlite[category] = SqliteEngine([e for _, e in self.baseline.events(category)])
-        return self._sqlite[category]
+        tables = self.baseline.tables  # kept there so that cases run together share them
+        if category not in tables:
+            tables[category] = SqliteEngine([e for _, e in self.baseline.events(category)])
+        return tables[category]
 
 
 def _some(items: list, limit: int = 3) -> str:
@@ -310,7 +310,10 @@ def _gate_baseline(
         seen[truth] += n
         examples.setdefault(truth, event)
     hits = sum(n for t, n in seen.items() if logic.decide(t))
-    faults = [(i, v) for i in range(len(logic.atoms)) for v in (True, False)]
+    # How close did real activity come? A condition that fires the rule all by itself does
+    # not count: with that one forced, every event would seem close.
+    nothing = (False,) * len(logic.atoms)
+    faults = [(i, v) for i in range(len(logic.atoms)) for v in (True, False) if not logic.decide(nothing, (i, v))]
     near = sum(n for t, n in seen.items() if not logic.decide(t) and any(logic.decide(t, f) for f in faults))
     limit = rules["max_baseline_hits"][rule.level.name.lower()]
     detail = f"{hits} alerts on {volume} known-good events (limit {limit})"

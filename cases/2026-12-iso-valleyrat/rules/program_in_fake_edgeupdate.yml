@@ -1,0 +1,24 @@
+title: Program Started From A Fake EdgeUpdate Directory
+id: 0c1fb92c-4e51-5c25-adca-e1093438cec6
+status: experimental
+description: |
+  Detects programs started from C:\ProgramData\EdgeUpdate. The real updater of Microsoft Edge lives
+  in Program Files (x86)\Microsoft\EdgeUpdate.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-15-Side-loading-activity-for-blockchain-staged-loader.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+  - attack.t1574.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains: '\ProgramData\EdgeUpdate\'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

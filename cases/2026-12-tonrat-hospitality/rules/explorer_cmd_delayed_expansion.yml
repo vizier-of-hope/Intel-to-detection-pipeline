@@ -1,0 +1,31 @@
+title: Shortcut Starts Cmd With Variables Expanded At Run Time
+id: 76ae36d7-cbfd-5ae7-a499-12d9408280a0
+status: experimental
+description: |
+  Detects cmd.exe started from the Windows shell with /v, /c and an exclamation mark, the sign of a
+  variable that is filled in at run time. Malicious shortcuts use it to hide the commands they run.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-11-TonRAT-campaign.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059.003
+  - attack.stealth
+  - attack.t1027.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\explorer.exe'
+    Image|endswith: '\cmd.exe'
+    CommandLine|contains|all:
+      - ' /v'
+      - ' /c'
+      - '!'
+  condition: selection
+falsepositives:
+  - Shortcuts to batch commands that use delayed expansion
+level: medium

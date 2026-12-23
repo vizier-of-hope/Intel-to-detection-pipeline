@@ -96,6 +96,44 @@ def test_defanged_or_hashed_values_below_a_references_heading_are_not_lost(judge
     assert found[SHA].verdict is Verdict.ACCEPTED
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"# Indicators\n- {SHA} - Abused legitimate profiling binary (renamed)",
+        f"# Legitimate signed executable, not malicious on its own\n- {SHA} - host.exe",
+        "# Indicators\nThe script downloads a legitimate runtime (hxxps[:]//tool-host[.]net/a.zip) with curl.",
+        "# Indicators\n- tool-host[.]net (benign service; do not block)",
+        "# Indicators\n- tool-host[.]net - HTTPS traffic, not inherently malicious",
+    ],
+)
+def test_what_attackers_abuse_is_not_what_they_own(judge, text):
+    (ind,) = judge(text).values()
+    assert ind.verdict is Verdict.REVIEW
+    assert "not theirs" in why(ind)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"# Malicious DLL side-loaded by a legitimate program\n- {SHA} - evil.dll",
+        "# Indicators\n- evil-host[.]com (payload server; swaps to benign decoy)",
+    ],
+)
+def test_mentioning_something_harmless_does_not_clear_an_indicator(judge, text):
+    (ind,) = judge(text).values()
+    assert ind.verdict is Verdict.ACCEPTED, why(ind)
+
+
+def test_an_indicators_own_last_seen_date_beats_the_reports(judge):
+    found = judge("""# C2 servers
+- 96.62.217[.]74 (C2 panel; last seen 2026-05-20)
+- 96.62.217[.]75 (C2 panel; last seen 2026-10-25)
+- 96.62.217[.]76 (C2 panel; last seen 2026-99-99)""")
+    assert "last seen 217 days ago" in why(found["96.62.217.74"])
+    assert found["96.62.217.75"].valid_until == date(2027, 1, 23)
+    assert found["96.62.217.76"].valid_until == date(2027, 3, 10)  # falls back to the report's date
+
+
 def test_infrastructure_goes_stale_but_hashes_do_not(judge):
     body = f"# Indicators\n- 96.62.217[.]74\n- evil-host[.]com\n- {SHA} a.exe"
     seen = date(2026, 12, 10)

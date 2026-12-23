@@ -1,0 +1,35 @@
+evidence:
+  - 'MoUsoCoreWorker.exe and NisSrv.exe to C:\Users\Public\sl'
+  - 'The names belong to Windows Update and Microsoft Defender'
+positives:
+  - name: scanner
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\Public\sl\NisSrv.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'C:\Users\Public\sl\NisSrv.exe'
+  - name: downloader
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\Public\sl\MoUsoCoreWorker.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'C:\Users\Public\sl\MoUsoCoreWorker.exe'
+negatives:
+  - name: the real Defender service
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.2202.4-0\NisSrv.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: '"C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.2202.4-0\NisSrv.exe"'
+  - name: the real update worker
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\MoUsoCoreWorker.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\System32\mousocoreworker.exe -Embedding'
+  - name: another program in the same folder
+    origin: synthetic
+    event:
+      Image: 'C:\Users\Public\sl\setup.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'C:\Users\Public\sl\setup.exe'

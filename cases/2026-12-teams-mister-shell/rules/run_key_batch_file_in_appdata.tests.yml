@@ -1,0 +1,32 @@
+evidence:
+  - 'a Run key value named PanelClient that points to Connect.cmd'
+positives:
+  - name: persistence from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\msiexec.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\PanelClient'
+      Details: 'C:\Users\kim\AppData\Local\PanelClient\Connect.cmd'
+negatives:
+  - name: OneDrive removes an old version with cmd.exe
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\user\AppData\Local\Temp\75D097~1\target.exe'
+      TargetObject: 'HKU\S-1-5-21-1402826787-2759305201-2932496751-1001\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce\Uninstall 21.220.1024.0005'
+      Details: 'C:\Windows\system32\cmd.exe /q /c rmdir /s /q "C:\Users\user\AppData\Local\Microsoft\OneDrive\21.220.1024.0005"'
+  - name: batch file in Program Files
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\msiexec.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Vendor'
+      Details: 'C:\Program Files\Vendor\start.cmd'
+  - name: the same path stored elsewhere
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\msiexec.exe'
+      TargetObject: 'HKU\S-1-5-21-1\Software\Vendor\Launcher'
+      Details: 'C:\Users\kim\AppData\Local\Vendor\start.cmd'

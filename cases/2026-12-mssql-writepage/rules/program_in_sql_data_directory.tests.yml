@@ -1,0 +1,29 @@
+evidence:
+  - 'started jvk2.exe and jvld7.exe from the data directory directly'
+  - 'a renamed copy of cmd.exe, _avp.exe, would run'
+positives:
+  - name: loader started by the database service
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\jvld7.exe'
+      ParentImage: 'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Binn\sqlservr.exe'
+      CommandLine: 'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\jvld7.exe'
+  - name: renamed cmd.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\_avp.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: '_avp.exe /c echo test'
+negatives:
+  - name: SQL Server itself
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Binn\sqlservr.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: '"C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Binn\sqlservr.exe" -sMSSQLSERVER'
+  - name: backup tool that names the directory
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\robocopy.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'robocopy "C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA" D:\backup'

@@ -1,0 +1,47 @@
+evidence:
+  - 'extracts it to the Temp folder and wscript.exe runs it from there'
+  - 'Some samples are .wsf files'
+positives:
+  - name: lure from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\wscript.exe" "C:\Users\kim\AppData\Local\Temp\Temp1_document-473576272.zip\document-473576272.js"'
+  - name: wsf sample
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\wscript.exe" "C:\Users\kim\AppData\Local\Temp\Temp1_Statement-Review-883775491.zip\Statement-Review-883775491.wsf"'
+negatives:
+  - name: script opened from a normal folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\wscript.exe" "C:\Tools\site.zip backup\report.js"'
+  - name: script in Temp, not from an archive
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\wscript.exe" "C:\Users\kim\AppData\Local\Temp\report.js"'
+  - name: VBScript from an archive
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\wscript.exe" "C:\Users\kim\AppData\Local\Temp\Temp1_tools.zip\inventory.vbs"'
+  - name: text editor opens the script
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\notepad.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\notepad.exe" "C:\Users\kim\AppData\Local\Temp\Temp1_tools.zip\inventory.js"'
+  - name: build tool runs a script
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Tools\build.exe'
+      CommandLine: 'wscript.exe "C:\Users\kim\AppData\Local\Temp\Temp1_tools.zip\inventory.js"'

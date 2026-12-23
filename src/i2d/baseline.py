@@ -45,6 +45,7 @@ class Baseline:
     def __init__(self, directory: Path | str = PACKAGED):
         self.directory = Path(directory)
         self._cache: dict[str, list[tuple[int, dict]]] = {}
+        self.tables: dict = {}  # the same events loaded into SQL, by category
 
     @cached_property
     def categories(self) -> set[str]:

@@ -1,0 +1,26 @@
+title: Run Key Starts A Batch File From Local AppData
+id: e96e9e08-24c9-56fe-a1f1-876a252f5fb0
+status: experimental
+description: |
+  Detects a Run or RunOnce value that starts a .cmd file below AppData\Local. Mister Shell starts
+  its client through Connect.cmd this way.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-09-Fake-IT-Support-for-Mister-Shell-RAT-and-EtherRAT-Dropper.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\Microsoft\Windows\CurrentVersion\Run'
+    Details|contains|all:
+      - '\AppData\Local\'
+      - '.cmd'
+  condition: selection
+falsepositives:
+  - Per-user tools that start through a batch file
+level: medium

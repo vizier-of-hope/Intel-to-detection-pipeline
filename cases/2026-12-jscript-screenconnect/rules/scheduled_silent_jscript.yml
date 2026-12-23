@@ -1,0 +1,29 @@
+title: Scheduled Task Runs A JScript File Silently
+id: 6bef4a4e-7b70-5315-b83b-0989e72ee0c3
+status: experimental
+description: |
+  Detects wscript.exe started by the Task Scheduler (svchost.exe) with //B, which suppresses all
+  messages, on a .js file. The malware repairs its persistence this way every three minutes.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-17-JScript-dropper-leads-to-RMM-software.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1053.005
+  - attack.execution
+  - attack.t1059.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\svchost.exe'
+    Image|endswith: '\wscript.exe'
+    CommandLine|contains|all:
+      - '//B'
+      - '.js'
+  condition: selection
+falsepositives:
+  - Maintenance scripts written in JScript
+level: medium

@@ -1,0 +1,22 @@
+evidence:
+  - 'VSPMsg.dll and config.log to a random folder below C:\ProgramData\EdgeUpdate'
+positives:
+  - name: copied program from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\EdgeUpdate\a1b2c3d4\e5f6a7b8.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'C:\ProgramData\EdgeUpdate\a1b2c3d4\e5f6a7b8.exe'
+negatives:
+  - name: the real Edge updater
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: '"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe" /ua /installsource scheduler'
+  - name: another program in ProgramData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\ProgramData\Avira\Launcher\Temp\avira.exe'
+      ParentImage: 'C:\Program Files (x86)\Avira\Launcher\Avira.ServiceHost.exe'
+      CommandLine: '"C:\ProgramData\Avira\Launcher\Temp\avira.exe" /install /quiet /norestart CALLER_PARTNER_ID=avira'

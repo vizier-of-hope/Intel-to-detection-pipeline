@@ -320,6 +320,17 @@ def test_unknown_log_source_is_provisional_not_validated(check):
     assert {g.check for g in result.gates if g.status is Status.SKIP} == {"telemetry", "baseline"}
 
 
+def test_near_misses_count_only_what_a_single_condition_held_back(check):
+    # svchost.exe (100 events) is held back by the exclusion alone; curl.exe is nowhere near.
+    detection = {"selection": {"Image|endswith": "\\svchost.exe"}, "filter": {"User": "SYSTEM"},
+                 "condition": "selection and not filter"}  # fmt: skip
+    assert "0 alerts on 200 known-good events (limit 0); 100 came within one" in detail(
+        check(changed("detection", detection)), "baseline"
+    )
+    detection = {"selection": {"Image|endswith": "\\certutil.exe"}, "condition": "selection"}
+    assert "none came close" in detail(check(changed("detection", detection)), "baseline")
+
+
 def test_low_volume_of_false_positives_is_tolerated_only_at_low_severity(check):
     result = check(changed("level", "low"), max_baseline_hits={"low": 25})
     assert "0 alerts on 200 known-good events (limit 25)" in detail(result, "baseline")

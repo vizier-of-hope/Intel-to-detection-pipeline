@@ -38,7 +38,7 @@ FITNESS FOR A PARTICULAR PURPOSE.
 
 ## Test events in `cases/`
 
-Two events marked `observed` are excerpts from
+Events marked `observed # packaged baseline` come from the known-good telemetry above. Two others are excerpts from
 [OTRF/Security-Datasets](https://github.com/OTRF/Security-Datasets) (`empire_launcher_vbs` and
 `empire_persistence_registry_modification_run_keys_standard_user`).
 

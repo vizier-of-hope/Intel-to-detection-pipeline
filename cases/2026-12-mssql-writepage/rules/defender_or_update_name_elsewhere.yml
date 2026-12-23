@@ -1,0 +1,29 @@
+title: Defender Or Windows Update Program Name In Another Directory
+id: 3a9706c1-f7c4-59ac-a33e-3a5226776d06
+status: experimental
+description: |
+  Detects programs named NisSrv.exe (Microsoft Defender) or MoUsoCoreWorker.exe (Windows Update)
+  that run from anywhere but the directories Windows keeps them in.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-17-attack-on-exposed-MSSQL-server.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\NisSrv.exe'
+      - '\MoUsoCoreWorker.exe'
+  filter_defender:
+    Image|contains: '\Windows Defender\'
+  filter_windows:
+    Image|startswith: 'C:\Windows\'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - 'Windows installed on another drive than C:'
+level: high

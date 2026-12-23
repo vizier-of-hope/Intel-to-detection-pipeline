@@ -1,0 +1,27 @@
+title: Batch File Downloads A Portable Node.js Runtime
+id: e07e1992-1369-52d8-9620-e3fbe3053f15
+status: experimental
+description: |
+  Detects curl.exe, started by cmd.exe, downloading the Windows ZIP package of Node.js. Malware
+  written in JavaScript brings its own runtime this way. The download itself is genuine.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-09-Fake-IT-Support-for-Mister-Shell-RAT-and-EtherRAT-Dropper.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\cmd.exe'
+    Image|endswith: '\curl.exe'
+    CommandLine|contains|all:
+      - '/node-v'
+      - '-win-x64.zip'
+  condition: selection
+falsepositives:
+  - Developers and build servers that install Node.js by script
+level: medium

@@ -1,0 +1,25 @@
+title: Run Key Named OneDrive With A Trailing Space
+id: 8994dcab-3581-5d7f-b5bf-7dbfa52f8c0e
+status: experimental
+description: |
+  Detects a Run key value named "OneDrive " with a space at the end. It looks like the real entry in
+  most tools.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-11-TonRAT-campaign.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith: '\CurrentVersion\Run\OneDrive '
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

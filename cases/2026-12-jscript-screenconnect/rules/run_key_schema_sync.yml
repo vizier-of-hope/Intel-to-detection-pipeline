@@ -1,0 +1,25 @@
+title: Run Key Named After The SchemaSync Script Dropper
+id: a856faa6-6a5a-5907-bb4b-d9546f3d868e
+status: experimental
+description: |
+  Detects the Run key values this dropper writes for its persistence script. The names are fixed
+  except for the GUID.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-17-JScript-dropper-leads-to-RMM-software.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains:
+      - '\CurrentVersion\Run\WorkspaceCatalogSync_{'
+      - '\CurrentVersion\Run\SchemaIndexBroker_{'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

