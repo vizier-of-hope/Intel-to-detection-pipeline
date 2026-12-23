@@ -14,8 +14,9 @@ fi
 cat "$list" >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
 # Only this workflow's own issue: anyone can open one with the same title.
-issue=$(gh issue list --state open --app github-actions --limit 100 --json number,title \
-  --jq "map(select(.title == \"$title\"))[0].number // empty")
+# 'gh issue list --app' would be shorter, but it missed an issue opened a minute earlier.
+issue=$(gh api "repos/{owner}/{repo}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+  --jq "map(select(.title == \"$title\" and .user.login == \"github-actions[bot]\"))[0].number // empty")
 
 if [ "$status" -eq 0 ]; then
   if [ -n "$issue" ]; then

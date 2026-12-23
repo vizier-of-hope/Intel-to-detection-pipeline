@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 from datetime import timedelta
 from pathlib import Path
@@ -16,6 +17,7 @@ BODY = """# Indicators
 - evil-host[.]com
 - 10.1.2[.]3
 """  # an address is good for 90 days, a domain for a year; the last one is never used
+TITLE = "Indicators that have expired or soon will"
 SCRIPT = Path(__file__).parents[1] / ".github" / "scripts" / "expiry-issue.sh"
 
 
@@ -59,15 +61,21 @@ def test_behaviour_rules_that_name_the_indicator_are_listed(case, expiring):  # 
 @pytest.fixture
 def workflow(tmp_path):
     """Runs the workflow's script with stand-ins for i2d and gh; returns the gh calls that change something."""
+    if not shutil.which("jq"):
+        pytest.skip("needs jq, which gh has built in")
 
     def run(status: int, text: str, issue: str | None) -> tuple[int, list[str]]:
         log, body = tmp_path / "log", tmp_path / "body"
         log.write_text("")
         body.write_text((issue or "") + "\r\n")
-        found = "7" if issue is not None else ""
+        issues = [(9, TITLE, "someone"), (8, "Another list", "github-actions[bot]")]
+        issues += [(7, TITLE, "github-actions[bot]")] if issue is not None else []
+        listing = tmp_path / "issues.json"
+        listing.write_text(json.dumps([{"number": n, "title": t, "user": {"login": u}} for n, t, u in issues]))
         (tmp_path / "i2d").write_text(f"#!/bin/sh\nprintf '%s' {json.dumps(text)}\nexit {status}\n")
         (tmp_path / "gh").write_text(
-            f'#!/bin/sh\ncase "$2" in\nlist) echo "{found}";;\nview) cat {body};;\n*) echo "$2 $3" >> {log};;\nesac\n'
+            f'#!/bin/sh\ncase "$1 $2" in\napi*) jq -r "$4" {listing};;\n"issue view") cat {body};;\n'
+            f'*) echo "$2 $3" >> {log};;\nesac\n'
         )
         for name in ("i2d", "gh"):
             (tmp_path / name).chmod(0o755)
