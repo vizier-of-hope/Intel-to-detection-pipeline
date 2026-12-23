@@ -1,0 +1,32 @@
+evidence:
+  - 'IIS answers with status 206, and the Win32 status is 998, an invalid access to memory'
+positives:
+  - name: read past the end
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/WEB~1.CON'
+      sc-status: 206
+      sc-win32-status: 998
+  - name: the same for another file
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/index.html'
+      sc-status: 206
+      sc-win32-status: 998
+negatives:
+  - name: a video is played
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/media/intro.mp4'
+      sc-status: 206
+      sc-win32-status: 0
+  - name: an error with the same Win32 status
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/app/report.aspx'
+      sc-status: 500
+      sc-win32-status: 998

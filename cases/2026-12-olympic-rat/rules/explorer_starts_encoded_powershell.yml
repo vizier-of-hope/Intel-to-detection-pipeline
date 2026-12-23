@@ -1,0 +1,26 @@
+title: Explorer Starts PowerShell With Character Codes
+id: c96c7f87-4202-5fb0-9cf1-c6a910fded2c
+status: experimental
+description: |
+  Detects powershell.exe started by Explorer with text built from character codes. This is what
+  remains visible when someone pastes the attacker's command into the address bar of File Explorer.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\explorer.exe'
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains: '[char'
+  condition: selection
+falsepositives:
+  - Unusual shortcuts made by administrators
+level: high

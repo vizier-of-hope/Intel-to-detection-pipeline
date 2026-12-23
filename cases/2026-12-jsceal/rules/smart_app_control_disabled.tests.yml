@@ -1,0 +1,32 @@
+evidence:
+  - 'sets VerifiedAndReputablePolicyState in the registry key Control\CI\Policy to 0'
+positives:
+  - name: value from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Control\CI\Policy\VerifiedAndReputablePolicyState'
+      Details: 'DWORD (0x00000000)'
+negatives:
+  - name: the feature is switched on
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Control\CI\Policy\VerifiedAndReputablePolicyState'
+      Details: 'DWORD (0x00000001)'
+  - name: Windows Security switches it off
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\SecurityHealthService.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Control\CI\Policy\VerifiedAndReputablePolicyState'
+      Details: 'DWORD (0x00000000)'
+  - name: PowerShell sets another value to 0
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      TargetObject: 'HKLM\SOFTWARE\Vendor\Telemetry'
+      Details: 'DWORD (0x00000000)'

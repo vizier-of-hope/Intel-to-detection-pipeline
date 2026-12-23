@@ -1,0 +1,34 @@
+evidence:
+  - 'unpacks winpty-agent.exe to a folder named pty4j-win-x86-64- plus random characters'
+positives:
+  - name: javaw.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\pty4j-win-x86-64-a81c\winpty-agent.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\jvm\bin\javaw.exe'
+      CommandLine: 'winpty-agent.exe \\.\pipe\winpty-control-1 0 1 120 30'
+  - name: java.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\pty4j-win-x86-64-a81c\winpty-agent.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\jvm\bin\java.exe'
+      CommandLine: 'winpty-agent.exe \\.\pipe\winpty-control-2 0 1 120 30'
+negatives:
+  - name: terminal in a JetBrains tool
+    origin: synthetic
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Temp\pty4j-win-x86-64-77b0\winpty-agent.exe'
+      ParentImage: 'C:\Program Files\JetBrains\IDEA\bin\idea64.exe'
+      CommandLine: 'winpty-agent.exe'
+  - name: winpty shipped with a program
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Tool\winpty-agent.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\jvm\bin\javaw.exe'
+      CommandLine: 'winpty-agent.exe'
+  - name: another program in the folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\Temp\pty4j-win-x86-64-a81c\cyglaunch.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\jvm\bin\javaw.exe'
+      CommandLine: 'cyglaunch.exe'

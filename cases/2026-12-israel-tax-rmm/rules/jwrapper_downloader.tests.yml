@@ -1,0 +1,19 @@
+evidence:
+  - 'It downloads with the User-Agent JWrapperDownloader'
+positives:
+  - name: server from the report
+    origin: reconstructed
+    event:
+      c-uri: 'http://161.97.138.129:8081/access/JWrapper-version.txt'
+      c-useragent: 'JWrapperDownloader'
+negatives:
+  - name: a server with a name
+    origin: synthetic
+    event:
+      c-uri: 'https://support.example.com/access/JWrapper-version.txt'
+      c-useragent: 'JWrapperDownloader'
+  - name: a browser
+    origin: synthetic
+    event:
+      c-uri: 'http://192.0.2.10/index.html'
+      c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'

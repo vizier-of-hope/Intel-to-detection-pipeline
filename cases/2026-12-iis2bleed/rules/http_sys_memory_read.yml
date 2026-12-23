@@ -1,0 +1,25 @@
+title: IIS Returns Part Of A File After An Invalid Memory Access
+id: f1d6b081-9f4c-547e-9175-fd550ea3746a
+status: experimental
+description: |
+  Detects answers with status 206 and Win32 status 998 in the IIS log. The combination means that
+  HTTP.sys read outside its cache while answering a range request, the sign of IIS2Bleed.
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/windows/initial_access_iis_http_sys_iis2bleed_memory_disclosure.toml
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.credential-access
+  - attack.t1212
+logsource:
+  category: webserver
+detection:
+  selection:
+    sc-status: 206
+    sc-win32-status: 998
+  condition: selection
+falsepositives:
+  - Your own tests for the flaw
+level: high

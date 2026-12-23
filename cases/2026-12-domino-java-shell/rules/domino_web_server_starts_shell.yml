@@ -1,0 +1,27 @@
+title: Domino Web Server Starts A Shell
+id: 4bd0ab9a-6a90-5501-b1a9-3a3ec8bca16d
+status: experimental
+description: |
+  Detects cmd.exe or powershell.exe started by nhttp.exe, the web server process of HCL Domino.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-Custom-Domino-Implant.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\nhttp.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+  condition: selection
+falsepositives:
+  - Domino applications that start scripts on purpose
+level: high

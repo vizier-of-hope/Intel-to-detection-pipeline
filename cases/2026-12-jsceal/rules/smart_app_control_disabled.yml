@@ -1,0 +1,26 @@
+title: Script Switches Off Smart App Control In The Registry
+id: f9e93f75-5c0f-5058-b64d-70b3facb7cd2
+status: experimental
+description: |
+  Detects PowerShell setting the value that controls Smart App Control to 0. Settings changes it
+  through Windows Security instead.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-JSCeal-loader-activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+  - attack.t1112
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\powershell.exe'
+    TargetObject|endswith: '\Control\CI\Policy\VerifiedAndReputablePolicyState'
+    Details: 'DWORD (0x00000000)'
+  condition: selection
+falsepositives:
+  - Administrators who switch the feature off with a script
+level: high

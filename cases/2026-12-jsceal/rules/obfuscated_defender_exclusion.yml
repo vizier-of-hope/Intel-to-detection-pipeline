@@ -1,0 +1,25 @@
+title: Defender Exclusion Added With An Unusually Written Option
+id: 9efefff5-9c7c-5cc6-8630-c5d4c192c917
+status: experimental
+description: |
+  Detects the option -Command written as -cOmma together with Add-MpPreference. PowerShell accepts the
+  short form, but people and tools rarely use it.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-JSCeal-loader-activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: '-comma Add-MpPreference'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

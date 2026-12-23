@@ -1,0 +1,29 @@
+title: Script In The Startup Folder Runs At Logon
+id: aead694c-997b-5a59-947e-a0c5f0cdac02
+status: experimental
+description: |
+  Detects Explorer starting a VBScript file from a Startup folder. The rule is general, so it also
+  covers other malware that stays on a computer this way.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.execution
+  - attack.t1059.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\explorer.exe'
+    Image|endswith: '\wscript.exe'
+    CommandLine|contains|all:
+      - '\Start Menu\Programs\Startup\'
+      - '.vbs'
+  condition: selection
+falsepositives:
+  - Logon scripts that administrators placed there
+level: medium

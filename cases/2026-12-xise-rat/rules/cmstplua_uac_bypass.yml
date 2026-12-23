@@ -1,0 +1,24 @@
+title: Administrator Rights Gained Through The CMSTPLUA Object
+id: 9ef50592-da25-5680-b324-8d4781e19af4
+status: experimental
+description: |
+  Detects dllhost.exe running the CMSTPLUA COM object, a known way to gain administrator rights
+  without a prompt.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\dllhost.exe'
+    CommandLine|contains: '{3E5FC7F9-9A51-4367-9063-A120244FBEC7}'
+  condition: selection
+falsepositives:
+  - Installation of dial-up or VPN profiles made with Connection Manager
+level: high

@@ -1,0 +1,29 @@
+title: Temporary Service Used By Pendlock Or OpsAgent To Become SYSTEM
+id: 7c8f07af-39ac-5e47-90db-29ca6c24aab1
+status: experimental
+description: |
+  Detects services named T9Svc plus eight characters, or OpsTemp plus four. They exist only for a
+  moment, so a list of installed services will not show them.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - attack.execution
+  - attack.t1569.002
+  - attack.privilege-escalation
+  - attack.t1134.002
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith:
+      - '\Services\T9Svc????????\ImagePath'
+      - '\Services\OpsTemp????\ImagePath'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

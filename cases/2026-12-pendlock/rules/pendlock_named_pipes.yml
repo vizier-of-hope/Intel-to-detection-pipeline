@@ -1,0 +1,28 @@
+title: Named Pipe Used By Pendlock Or OpsAgent
+id: 2468f962-6867-521a-b05c-859658158167
+status: experimental
+description: |
+  Detects pipes named svchost_, opsmanager_ or MSI_DU_ plus random characters. Needs Sysmon events 17
+  and 18.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.privilege-escalation
+  - attack.t1134.002
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  category: pipe_created
+  product: windows
+detection:
+  selection:
+    PipeName:
+      - '\svchost_????????'
+      - '\opsmanager_????????'
+      - '\MSI_DU_????????????????'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

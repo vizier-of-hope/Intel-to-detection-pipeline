@@ -1,0 +1,19 @@
+evidence:
+  - 'The injected explorer.exe reads Firefox cookies and history, and connects to C2 domains ending in .website'
+positives:
+  - name: domain from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      QueryName: 'avrennqolmitexa.website'
+negatives:
+  - name: Explorer looks up another name
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      QueryName: 'api.msn.com'
+  - name: a browser visits such a domain
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Mozilla Firefox\firefox.exe'
+      QueryName: 'bakery.website'

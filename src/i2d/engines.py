@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import urllib.error
 import urllib.request
@@ -172,10 +173,7 @@ class ElasticEngine:
         documents = [_to_ecs(rule, e) for e in events]
         if event_id is not None:
             documents = [{**d, "event.code": str(event_id)} for d in documents]
-        # The types ECS gives these fields; everything else is a keyword.
-        special = {"process.command_line": "wildcard", "process.parent.command_line": "wildcard",
-                   "registry.data.strings": "wildcard", "destination.ip": "ip", "source.ip": "ip"}  # fmt: skip
-        mapping = {n: {"type": special.get(n, "keyword")} for d in documents for n in d}
+        mapping = _elastic_types(documents)
         self._call("PUT", f"/{index}", {"mappings": {"properties": mapping}})
         try:
             bulk = [x for i, d in enumerate(documents) for x in ({"index": {"_id": str(i)}}, d)]
@@ -204,6 +202,18 @@ TARGETS = {
 def convert(rule_yaml: str, target: str) -> list[str]:
     backend, pipeline = TARGETS[target]
     return backend(pipeline()).convert(SigmaCollection.from_yaml(rule_yaml))
+
+
+def _elastic_types(documents: list[dict]) -> dict:
+    """The types ECS gives the fields; what it does not name is a keyword, or a number
+    if it is one in the log, such as the status in a web server's."""
+    special = {"process.command_line": "wildcard", "process.parent.command_line": "wildcard",
+               "registry.data.strings": "wildcard", "destination.ip": "ip", "source.ip": "ip"}  # fmt: skip
+    return {
+        n: {"type": special.get(n) or ("long" if isinstance(v, int) and "." not in n else "keyword")}
+        for d in documents
+        for n, v in d.items()
+    }
 
 
 def _to_ecs(rule: SigmaRule, event: dict) -> dict:
@@ -237,5 +247,7 @@ def _to_ecs(rule: SigmaRule, event: dict) -> dict:
         else:
             scope = convert_items(name, "probe")
             field = next(k for k, v in scope.items() if v == "probe")
+            if re.match(r"[DQ]WORD \(0x", str(value)):  # Elastic stores the number alone
+                value = convert_items(name, value)[field]
             document |= {**scope, field: value}  # scope also carries event.code and the channel
     return document

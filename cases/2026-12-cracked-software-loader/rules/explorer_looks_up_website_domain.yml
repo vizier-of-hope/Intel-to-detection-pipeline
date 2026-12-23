@@ -1,0 +1,26 @@
+title: Explorer Looks Up A Domain Ending In .website
+id: 4cff6698-79e0-5a55-812b-f550d735e0ee
+status: experimental
+description: |
+  Detects explorer.exe asking for the address of a .website domain. Explorer has little reason to
+  contact websites, and the malware runs inside it.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-11-Malware-from-ZIP-archives-impersonating-cracked-software.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1055
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: dns_query
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\explorer.exe'
+    QueryName|endswith: '.website'
+  condition: selection
+falsepositives:
+  - Internet shortcuts or folders on a web server with such a name
+level: medium

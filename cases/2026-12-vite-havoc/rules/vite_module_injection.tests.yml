@@ -1,0 +1,40 @@
+evidence:
+  - '/@id/__vite-optional-peer-dep: followed by injected code'
+  - 'An injected import.meta.glob expression calls execSync from child_process'
+positives:
+  - name: file access
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/@id/__vite-browser-external:x'';import ''/@fs/C:/app/.env'';'''
+      sc-status: 200
+      sc-win32-status: 0
+  - name: glob expression
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/@id/__vite-optional-peer-dep:x'';import.meta.glob(process);'''
+      sc-status: 200
+      sc-win32-status: 0
+  - name: command
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/@id/__vite-browser-external:x'';getBuiltinModule(''node:child_process'');'''
+      sc-status: 200
+      sc-win32-status: 0
+negatives:
+  - name: normal virtual module
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/@id/__vite-browser-external:fs'
+      sc-status: 200
+      sc-win32-status: 0
+  - name: normal file of the project
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/@fs/C:/app/src/main.ts'
+      sc-status: 200
+      sc-win32-status: 0

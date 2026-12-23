@@ -1,0 +1,47 @@
+evidence:
+  - 'Its Run value NZMClient starts it with the argument -sleep'
+  - 'RunOnce value that starts the program with the argument /init'
+positives:
+  - name: AsyncRAT
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\active_desktop_launche\active_desktop_launcher.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\NZMClient'
+      Details: '"C:\ProgramData\active_desktop_launche\active_desktop_launcher.exe" -sleep'
+  - name: second loader
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\APlayer\APlayer.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\RunOnce\APlayer.exe'
+      Details: '"C:\ProgramData\APlayer\APlayer.exe" /init'
+negatives:
+  - name: a program registers itself
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\user\AppData\Local\Temp\D7C881~1\target.exe'
+      TargetObject: 'HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run\GoogleDriveFS'
+      Details: 'C:\Program Files\Google\Drive File Stream\54.0.3.0\GoogleDriveFS.exe --startup_mode'
+  - name: another argument
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Tool\tool.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\Tool'
+      Details: '"C:\ProgramData\Tool\tool.exe" /tray'
+  - name: a program in its own folder
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Program Files\Tool\tool.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\Tool'
+      Details: '"C:\Program Files\Tool\tool.exe" /init'
+  - name: the command of a service
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\Tool\ImagePath'
+      Details: '"C:\ProgramData\Tool\tool.exe" /init'

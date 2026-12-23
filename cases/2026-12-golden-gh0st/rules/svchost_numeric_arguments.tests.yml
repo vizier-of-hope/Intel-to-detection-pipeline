@@ -1,0 +1,22 @@
+evidence:
+  - 'starts svchost.exe with the arguments "201 0"'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\ProgramData\Microsoft Edge\Edge\msedge.exe'
+      CommandLine: 'svchost.exe 201 0'
+negatives:
+  - name: the real svchost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'C:\Windows\System32\svchost.exe -k AppReadiness -p -s AppReadiness'
+  - name: another program with these arguments
+    origin: synthetic
+    event:
+      Image: 'C:\Tools\resize.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'resize.exe 201 0'

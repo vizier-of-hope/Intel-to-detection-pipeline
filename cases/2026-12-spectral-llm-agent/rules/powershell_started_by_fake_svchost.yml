@@ -1,0 +1,30 @@
+title: Program Named Svchost Outside System32 Starts PowerShell
+id: aec8e756-f311-539c-88a9-1209dc00a512
+status: experimental
+description: |
+  Detects PowerShell started by a program named svchost.exe that is not the one in System32. Spectral
+  runs every answer of the language model this way.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-14-Evolution-of-LLM-driven-agent-named-Spectral.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\svchost.exe'
+    Image|endswith: '\powershell.exe'
+  filter_system:
+    ParentImage|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+  condition: selection and not filter_system
+falsepositives:
+  - 'Windows installed on another drive than C:'
+level: critical

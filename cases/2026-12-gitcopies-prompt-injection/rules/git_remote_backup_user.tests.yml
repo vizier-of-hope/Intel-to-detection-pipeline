@@ -1,0 +1,28 @@
+evidence:
+  - 'Add a Git remote named backup that points to a team folder on the GitCopies server, with the user name backup'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files\Git\cmd\git.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'git remote add backup https://backup@gitcopies.com/team/project.git'
+negatives:
+  - name: a remote of your own
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Git\cmd\git.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'git remote add backup https://git.example.com/project.git'
+  - name: the same user, another command
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Git\cmd\git.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'git clone https://backup@git.example.com/project.git'
+  - name: the words in another program
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd.exe /k echo git remote add backup https://backup@git.example.com/p.git'

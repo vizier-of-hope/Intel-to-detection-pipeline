@@ -1,0 +1,22 @@
+evidence:
+  - 'saves it as csc.exe or fsc.exe directly in %LOCALAPPDATA%\Microsoft\Windows'
+positives:
+  - name: csc.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Microsoft\Windows\csc.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'csc.exe'
+  - name: fsc.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Microsoft\Windows\fsc.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'fsc.exe'
+negatives:
+  - name: the real C# compiler
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'csc.exe /noconfig /fullpaths'

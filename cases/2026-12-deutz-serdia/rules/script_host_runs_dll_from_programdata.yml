@@ -1,0 +1,26 @@
+title: Script Runs A DLL From ProgramData
+id: fbdec571-9c6c-5cb3-b7b0-8e844d1a6af3
+status: experimental
+description: |
+  Detects wscript.exe starting rundll32.exe with a file below C:\ProgramData.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1218.011
+  - attack.execution
+  - attack.t1059.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\wscript.exe'
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains: '\ProgramData\'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

@@ -1,0 +1,27 @@
+title: Driver Service For A File In The Root Of A Drive
+id: 9e4dedc5-1149-5ecc-8449-49af2a1e338c
+status: experimental
+description: |
+  Detects a service whose driver has a name of eight characters and lies directly in the root of a
+  drive, such as c:\Nu0wg2fv.sys. Installers keep drivers in System32\drivers or their own folder.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-Custom-Domino-Implant.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - attack.privilege-escalation
+  - attack.t1068
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\Services\'
+    TargetObject|endswith: '\ImagePath'
+    Details|endswith: ':\\????????.sys'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

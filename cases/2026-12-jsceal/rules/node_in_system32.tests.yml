@@ -1,0 +1,23 @@
+evidence:
+  - 'in folders with names such as OneDriveSoftwareAgentV12 in C:\Windows\System32'
+  - 'encrypted JavaScript files with its own copy of node.exe'
+positives:
+  - name: folder from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\OneDriveSoftwareAgentV12\node.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'node.exe .\app.js'
+negatives:
+  - name: Node.js where it belongs
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\nodejs\node.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'node.exe .\app.js'
+  - name: a program of Windows
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\wlrmdr.exe'
+      ParentImage: 'C:\Windows\System32\winlogon.exe'
+      CommandLine: ' -c -s 0 -f 0 -t Empty -m Empty -a 0 -u Empty'

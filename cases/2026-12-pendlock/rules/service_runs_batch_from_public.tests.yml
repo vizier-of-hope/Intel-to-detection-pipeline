@@ -1,0 +1,40 @@
+evidence:
+  - 'That service runs a batch file: C:\Users\Public plus eight hexadecimal characters'
+positives:
+  - name: Pendlock
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'cmd.exe /c C:\Users\Public\4fa91c02.bat'
+  - name: OpsAgent
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'cmd.exe /c C:\Users\Public\Documents\ops_4821.bat'
+negatives:
+  - name: a service runs its own batch file
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'cmd.exe /c C:\Tools\backup.bat'
+  - name: a service reads a public file
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'cmd.exe /c type C:\Users\Public\notes.txt'
+  - name: a user runs a public batch file
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd.exe /c C:\Users\Public\menu.bat'
+  - name: a service program with such an argument
+    origin: synthetic
+    event:
+      Image: 'C:\Tools\runner.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'runner.exe C:\Users\Public\menu.bat'

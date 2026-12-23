@@ -1,0 +1,20 @@
+evidence:
+  - 'All names begin with zz9911'
+  - 'The files are gathered in C:\ProgramData\zz9911probe'
+positives:
+  - name: script
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files (x86)\Sontheim\DeutzUpdateTool\DeutzUpdateTool.exe'
+      TargetFilename: 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\zz9911v8.vbs'
+  - name: collected data
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      TargetFilename: 'C:\ProgramData\zz9911probe\sys.txt'
+negatives:
+  - name: another file
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\mbupdatrV5.exe'
+      TargetFilename: 'C:\ProgramData\Malwarebytes\MBAMService\config\UpdateControllerConfig.json.bak'

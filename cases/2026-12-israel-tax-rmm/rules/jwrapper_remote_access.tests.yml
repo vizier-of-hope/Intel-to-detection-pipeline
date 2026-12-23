@@ -1,0 +1,22 @@
+evidence:
+  - 'The installer unpacks its files to %PROGRAMDATA%\JWrapper-Remote Access, among them SimpleService.exe'
+positives:
+  - name: service
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\JWrapper-Remote Access\SimpleService.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'SimpleService.exe'
+  - name: client
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\JWrapper-Remote Access\Remote Access.exe'
+      ParentImage: 'C:\ProgramData\JWrapper-Remote Access\SimpleService.exe'
+      CommandLine: 'Remote Access.exe'
+negatives:
+  - name: another program in ProgramData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\ProgramData\Malwarebytes\MBAMService\dbclsupdate\mbupdatrV5.exe'
+      ParentImage: 'C:\Program Files\Malwarebytes\Anti-Malware\MBAMService.exe'
+      CommandLine: '"C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\mbupdatrV5.exe" "C:\PROGRAM FILES\MALWAREBYTES\ANTI-MALWARE" "C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\config\UpdateControllerConfig.json" "C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE" "C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\staging" /db:dbupdate /su:no'

@@ -1,0 +1,23 @@
+title: File With The Extension exe~ In ProgramData
+id: f6788c15-5126-5e66-97f2-7a7adf710438
+status: experimental
+description: |
+  Detects the file in which the backdoor stores its next task.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-16-AutoHotkey-Polling-Backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.010
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|startswith: 'C:\ProgramData\'
+    TargetFilename|endswith: '.exe~'
+  condition: selection
+falsepositives:
+  - Editors and updaters that keep backup copies this way
+level: medium

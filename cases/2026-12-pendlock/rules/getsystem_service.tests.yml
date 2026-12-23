@@ -1,0 +1,26 @@
+evidence:
+  - 'a temporary service named T9Svc plus eight hexadecimal characters'
+  - 'OpsAgent names its service OpsTemp plus four digits'
+positives:
+  - name: Pendlock
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\T9Svc4fa91c02\ImagePath'
+      Details: 'cmd.exe /c C:\Users\Public\4fa91c02.bat'
+  - name: OpsAgent
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\OpsTemp4821\ImagePath'
+      Details: 'cmd.exe /c C:\Users\Public\Documents\ops_4821.bat'
+negatives:
+  - name: a real service
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\system32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\DbxSvc\ImagePath'
+      Details: '%%SystemRoot%%\system32\DbxSvc.exe'

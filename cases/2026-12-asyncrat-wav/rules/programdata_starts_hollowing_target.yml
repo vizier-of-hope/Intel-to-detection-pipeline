@@ -1,0 +1,30 @@
+title: Program In ProgramData Starts A Common Target For Injection
+id: 5b1c94ab-8d5c-5d44-833a-cf5b64b56fcb
+status: experimental
+description: |
+  Detects svchost.exe or aspnet_compiler.exe started by a program below C:\ProgramData. The malware
+  starts them to put its code inside.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-14-Async-RAT-activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.privilege-escalation
+  - attack.t1055.012
+  - attack.t1055
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|startswith: 'C:\ProgramData\'
+    Image|endswith:
+      - '\svchost.exe'
+      - '\aspnet_compiler.exe'
+  filter_defender:
+    ParentImage|startswith: 'C:\ProgramData\Microsoft\Windows Defender\'
+  condition: selection and not filter_defender
+falsepositives:
+  - Unknown
+level: high

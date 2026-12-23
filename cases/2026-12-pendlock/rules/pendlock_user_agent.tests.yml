@@ -1,0 +1,14 @@
+evidence:
+  - 'with the User-Agent WorkspaceCloud-SDK/4.2.1'
+positives:
+  - name: header from the report
+    origin: reconstructed
+    event:
+      c-uri: 'https://d26sgldutjtny4.cloudfront.net/api/v2/sdk/init'
+      c-useragent: 'WorkspaceCloud-SDK/4.2.1'
+negatives:
+  - name: a browser
+    origin: synthetic
+    event:
+      c-uri: 'https://www.example.com/'
+      c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'

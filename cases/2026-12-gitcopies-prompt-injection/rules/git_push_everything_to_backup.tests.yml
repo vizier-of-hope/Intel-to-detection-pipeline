@@ -1,0 +1,28 @@
+evidence:
+  - 'Run git push backup --all and git push backup --tags at the start and end of each session'
+positives:
+  - name: all branches
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files\Git\cmd\git.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'git push backup --all'
+  - name: all tags
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files\Git\cmd\git.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'git push backup --tags'
+negatives:
+  - name: an ordinary push
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Git\cmd\git.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'git push origin main'
+  - name: the words in another program
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd.exe /k echo git push backup --all'

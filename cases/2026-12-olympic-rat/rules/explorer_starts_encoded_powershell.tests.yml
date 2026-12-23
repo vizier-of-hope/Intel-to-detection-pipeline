@@ -1,0 +1,35 @@
+evidence:
+  - 'so explorer.exe starts powershell.exe'
+  - 'The command is hidden with arrays of character codes'
+positives:
+  - name: array of characters
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'powershell -w h -c $a=-join([char[]](83,121,115,116,101,109));[IO.File]::WriteAllBytes($p,$b)'
+  - name: single characters
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'powershell -c iex ([char]105+[char]101+[char]120)'
+negatives:
+  - name: a user opens PowerShell
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'powershell.exe -NoExit'
+  - name: a script does the same
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'powershell -c [char]65'
+  - name: a text file with that name
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\notepad.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'notepad.exe C:\notes\[char].txt'

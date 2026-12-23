@@ -1,0 +1,26 @@
+title: Node.js Runs From A Folder In System32
+id: 9eb95d51-26f0-5bf7-9d6e-f61a5ce2fa94
+status: experimental
+description: |
+  Detects node.exe below C:\Windows\System32. Node.js is not part of Windows, and its installer uses
+  Program Files.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-JSCeal-loader-activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+  - attack.execution
+  - attack.t1059.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|startswith: 'C:\Windows\System32\'
+    Image|endswith: '\node.exe'
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical

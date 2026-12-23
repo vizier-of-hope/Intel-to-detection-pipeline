@@ -1,0 +1,28 @@
+evidence:
+  - 'nhttp.exe starts cmd.exe, which starts PowerShell'
+positives:
+  - name: cmd.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\nhttp.exe'
+      CommandLine: 'cmd.exe /c start powershell -c $znaj=Split-Path (gps -name ''nse*r'').Path'
+  - name: PowerShell
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\nhttp.exe'
+      CommandLine: 'powershell -c iwr'
+negatives:
+  - name: Domino starts its own program
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\HCL\Domino\nconvert.exe'
+      ParentImage: 'C:\Program Files\HCL\Domino\nhttp.exe'
+      CommandLine: 'nconvert.exe'
+  - name: Explorer starts cmd.exe or PowerShell
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Program Files (x86)\Dropbox\Client_141.4.3299\Dropbox.exe'
+      CommandLine: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell "Get-AppxPackage C27EB4BA.DropboxOEM | Remove-AppxPackage"'

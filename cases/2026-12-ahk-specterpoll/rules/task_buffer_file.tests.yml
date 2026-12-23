@@ -1,0 +1,19 @@
+evidence:
+  - 'It saves the answer as SpecterPoll.exe~ and can run it'
+positives:
+  - name: file from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\SpecterPoll\SpecterPoll.exe'
+      TargetFilename: 'C:\ProgramData\SpecterPoll\SpecterPoll.exe~'
+negatives:
+  - name: another file in ProgramData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\mbupdatrV5.exe'
+      TargetFilename: 'C:\ProgramData\Malwarebytes\MBAMService\config\UpdateControllerConfig.json.bak'
+  - name: backup copy elsewhere
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Editor\editor.exe'
+      TargetFilename: 'C:\src\tool.exe~'

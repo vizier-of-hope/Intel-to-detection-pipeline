@@ -1,0 +1,26 @@
+evidence:
+  - 'It adds a Run value named SpectralService'
+  - 'a Run value and a scheduled task, both named Spectral'
+positives:
+  - name: script
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\SpectralService'
+      Details: 'powershell -w hidden -File agent.ps1'
+  - name: program
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\kim\Downloads\svchost.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\Spectral'
+      Details: 'C:\Users\kim\Downloads\svchost.exe'
+negatives:
+  - name: a program registers itself
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\user\AppData\Local\Temp\D7C881~1\target.exe'
+      TargetObject: 'HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run\GoogleDriveFS'
+      Details: 'C:\Program Files\Google\Drive File Stream\54.0.3.0\GoogleDriveFS.exe --startup_mode'

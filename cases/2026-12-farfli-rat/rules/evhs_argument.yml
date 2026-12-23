@@ -1,0 +1,23 @@
+title: Program Started With The Argument --evhs
+id: 2e795ad1-c9ce-52a0-b413-6e4be40be7c2
+status: experimental
+description: |
+  Detects the argument with which the loader of Farfli RAT starts itself again. The program is signed
+  and its name changes, so the argument is the better sign.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-08-Farfli-RAT.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1574.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: ' --evhs='
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

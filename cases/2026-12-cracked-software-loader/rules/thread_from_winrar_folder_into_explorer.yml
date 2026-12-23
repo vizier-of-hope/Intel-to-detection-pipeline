@@ -1,0 +1,24 @@
+title: Program Opened From WinRAR Puts Code Into Explorer
+id: 2698ea0b-3132-50fc-b6ce-395bb4d18c86
+status: experimental
+description: |
+  Detects a program in WinRAR's temporary folder that starts a thread in explorer.exe. Needs Sysmon
+  event 8.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-11-Malware-from-ZIP-archives-impersonating-cracked-software.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1055
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  selection:
+    SourceImage|contains: '\Temp\Rar$EX'
+    TargetImage|endswith: '\explorer.exe'
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical

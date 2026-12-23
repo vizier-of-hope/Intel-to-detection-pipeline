@@ -25,7 +25,7 @@ pip install -e '.[dev]'
 i2d run cases/* --as-of 2026-12-23
 ```
 
-That validates the eleven cases below, all real attacks. It takes about half a minute. Results go to `build/<case id>/`:
+That validates the 29 cases below, all real attacks or malware. It takes about a minute. Results go to `build/<case id>/`:
 
 | File | Content |
 | --- | --- |
@@ -45,21 +45,39 @@ Leave out `--as-of` in daily use. It pins the date for the examples, whose IP ad
 | Case | Attack | Behaviour the rules look for |
 | --- | --- | --- |
 | `2026-10-php2shell-potassium` | PHP2Shell, attempts to install the Potassium botnet on Linux web servers | PHP or Apache starting a shell that downloads, the bot in `/tmp` |
+| `2026-12-ahk-specterpoll` | Trojanised trading software, backdoor written in AutoHotkey | renamed AutoHotkey in ProgramData, its task file and web requests |
 | `2026-12-artex-agents` | ARTEX, AI agents that attack web applications | agents that name themselves, made-up page names they ask for |
+| `2026-12-asyncrat-wav` | AsyncRAT, next stage hidden in the tones of a sound file | 7-Zip in ProgramData, programs there that start svchost, Run values with known arguments |
 | `2026-12-clickfix-nodejs` | Hacked website, pasted msiexec command, Node.js backdoor | look-alike letters in msiexec switches, silent VBScript launcher |
+| `2026-12-cracked-software-loader` | Fake cracked software padded to almost one gigabyte, stealer | Explorer looking up `.website` domains, code injected from WinRAR's folder |
+| `2026-12-deutz-serdia` | Breached updater of DEUTZ SerDia, stolen credentials | updater writing to the Startup folder, scripts that run DLLs from ProgramData |
+| `2026-12-domino-java-shell` | HCL Domino server, Java remote shell, altered AMD driver | Domino starting shells, Java opening a hidden terminal, driver in a drive's root |
+| `2026-12-farfli-rat` | Fake financial documents, DLL side-loading, Farfli RAT | the loader's `--evhs` argument, logon script in the public folder |
+| `2026-12-gitcopies-prompt-injection` | Web pages that tell coding agents to push source code to a stranger | the Git commands the pages ask for |
+| `2026-12-golden-gh0st` | Fake support tickets, Golden Gh0st RAT, VShell | Edge outside its folder, svchost with odd arguments, misspelled Run values |
+| `2026-12-iis2bleed` | IIS2Bleed, memory leak in Windows web servers | the status codes it leaves in the IIS log |
 | `2026-12-iso-valleyrat` | Disk image sent by chat, DLL side-loading, ValleyRAT | fake EdgeUpdate directory, `VSPMsg.dll` in ProgramData |
+| `2026-12-israel-tax-rmm` | Fake Israel Tax Authority pages, remote management tool | the tool's folder and its downloads from bare IP addresses |
+| `2026-12-jsceal` | JSCeal, encrypted JavaScript in a bundled Node.js | Smart App Control switched off, Node.js in System32 |
 | `2026-12-jscript-screenconnect` | Fake tax document, script that repairs its own persistence, ScreenConnect | script run from a ZIP, silent script in a scheduled task |
 | `2026-12-mirth-cve-2026-128050` | Healthcare servers exploited within 13 hours of disclosure | shell started by the Mirth service, search for AWS keys |
 | `2026-12-mssql-writepage` | SQL Server password guessing, DLL written through the database | programs in `MSSQL\DATA`, downloads through xp_cmdshell, fake Defender names |
 | `2026-12-nemesiis` | NemesIIS, mass exploitation of IIS for ransomware, mining and remote access | IIS starting shells and download tools, fake svchost names, backdoor accounts |
+| `2026-12-olympic-rat` | Fake German tax portal, loader hidden in the browser cache, Olympic RAT | Explorer starting PowerShell with character codes, fake compilers in the user profile |
+| `2026-12-pendlock` | Pendlock, a Rust implant that only unlocks for its victim | its temporary services, batch files, log files and named pipes |
 | `2026-12-remus-issue-replies` | Fake fixes in replies to bug reports, RemusStealer | PowerShell that assembles a download address, programs in the Windows cache |
+| `2026-12-rust-llm-stealer` | Stealer that lets a language model send wallets to Telegram | none: the source gives a hash only |
+| `2026-12-spectral-llm-agent` | Spectral, malware that asks a language model for commands | its Run values, fake svchost starting PowerShell |
 | `2026-12-teams-mister-shell` | Fake IT support on Teams, Quick Assist, Mister Shell and EtherRAT | batch file in a Run key, download of a portable Node.js |
 | `2026-12-tonrat-hospitality` | Photo archives for hotels, shortcut files, TonRAT | Run key `OneDrive` with a trailing space, hidden variables in cmd |
+| `2026-12-vite-havoc` | Exposed Vite development servers, customised Havoc implant | Node.js starting discovery and download commands, code in module requests |
+| `2026-12-wallet-fix-phishing` | Fake security advisories that ask for wallet recovery phrases | none: the victim only types into a web page |
+| `2026-12-xise-rat` | Disk image, XiSe RAT, ManageEngine agent run by the attacker | CMSTPLUA bypass, Run key to the public folder, agent installed with a transform file |
 
-The sources are Palo Alto Networks Unit 42 (nine cases), Bitdefender (NemesIIS) and Sophos (PHP2Shell). Three cases carry
-a `sightings.csv` with what other publishers say about the same indicators. For PHP2Shell, neither Sophos nor Arctic Wolf
-could confirm a successful attack, so that case describes attempts. All its rules, and those for ARTEX, are provisional:
-there is no clean Linux or web server log to measure them on.
+The sources are Palo Alto Networks Unit 42 (24 cases), Bitdefender (NemesIIS and Pendlock), Microsoft (DEUTZ), Elastic
+(IIS2Bleed) and Sophos (PHP2Shell). Three cases carry a `sightings.csv` with what other publishers say about the same indicators. For PHP2Shell, neither Sophos nor Arctic Wolf
+could confirm a successful attack, so that case describes attempts. All its rules, and those for ARTEX and IIS2Bleed, are
+provisional: there is no clean Linux or web server log to measure them on.
 
 Some indicators in these cases are left in review on purpose, for example an attacker's server on shared Azure hosting and
 C2 addresses last seen between May and August. They need a decision from someone on your team.

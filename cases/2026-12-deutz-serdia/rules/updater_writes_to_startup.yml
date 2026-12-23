@@ -1,0 +1,25 @@
+title: DEUTZ Updater Writes To The Startup Folder
+id: 3092d072-9d7c-5ecf-b7e2-dd2d31b7477c
+status: experimental
+description: |
+  Detects the updater of DEUTZ SerDia creating files in a Startup folder.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\DeutzUpdateTool.exe'
+    TargetFilename|contains: '\Start Menu\Programs\Startup\'
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical

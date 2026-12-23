@@ -1,0 +1,24 @@
+title: AutoHotkey Asks A Web Server For Work
+id: 2a6cdba6-6bd1-56d4-b2a2-fe22a5dba237
+status: experimental
+description: |
+  Detects web requests by AutoHotkey for the paths the backdoor uses.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-16-AutoHotkey-Polling-Backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-useragent: 'AutoHotkey'
+    c-uri|endswith:
+      - '-Trade'
+      - '-NewClickFix'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

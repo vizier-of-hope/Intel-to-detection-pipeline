@@ -1,0 +1,34 @@
+evidence:
+  - 'Each answer runs in PowerShell with the arguments -NoProfile -NonInteractive -Command'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Users\kim\Downloads\svchost.exe'
+      CommandLine: 'powershell.exe -NoProfile -NonInteractive -Command whoami'
+negatives:
+  - name: a scheduled task starts PowerShell
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'powershell.exe -File C:\Tools\backup.ps1'
+  - name: the 32-bit svchost.exe starts PowerShell
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\SysWOW64\svchost.exe'
+      CommandLine: 'powershell.exe -File C:\Tools\backup.ps1'
+  - name: it starts something else
+    origin: synthetic
+    event:
+      Image: 'C:\Tools\updater.exe'
+      ParentImage: 'C:\Tools\svchost.exe'
+      CommandLine: 'updater.exe'
+  - name: a user starts PowerShell
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'powershell.exe'

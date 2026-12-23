@@ -1,0 +1,34 @@
+evidence:
+  - 'The malware starts aspnet_compiler.exe or svchost.exe without arguments'
+positives:
+  - name: svchost.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\ProgramData\APlayer\APlayer.exe'
+      CommandLine: 'svchost.exe'
+  - name: aspnet_compiler.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Microsoft.NET\Framework\v4.0.30319\aspnet_compiler.exe'
+      ParentImage: 'C:\ProgramData\active_desktop_launche\active_desktop_launcher.exe'
+      CommandLine: 'aspnet_compiler.exe'
+negatives:
+  - name: Windows starts svchost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'C:\Windows\System32\svchost.exe -k AppReadiness -p -s AppReadiness'
+  - name: Defender starts svchost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.2202.4-0\MsMpEng.exe'
+      CommandLine: '"c:\windows\system32\\svchost.exe"'
+  - name: a program in ProgramData starts something else
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\ProgramData\Package Cache\3774517F79CA2EBA0E576EF7652F5CB941BE12AA\Avira.OE.Setup.Prerequisites.exe'
+      ParentImage: 'C:\ProgramData\Package Cache\{6156e18b-c7ce-48c3-bc6d-d09fade03fd3}\Avira.OE.Setup.Bundle.exe'
+      CommandLine: '"C:\ProgramData\Package Cache\3774517F79CA2EBA0E576EF7652F5CB941BE12AA\Avira.OE.Setup.Prerequisites.exe" /enableMsiService'

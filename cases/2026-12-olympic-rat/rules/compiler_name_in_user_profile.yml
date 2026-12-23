@@ -1,0 +1,25 @@
+title: Program Named Like A Microsoft Compiler In A User Profile
+id: 4970f056-b419-5eae-b4bf-5cd8f623c6ea
+status: experimental
+description: |
+  Detects csc.exe or fsc.exe directly in the folder AppData\Local\Microsoft\Windows. The real
+  compilers belong to .NET and Visual Studio.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\AppData\Local\Microsoft\Windows\csc.exe'
+      - '\AppData\Local\Microsoft\Windows\fsc.exe'
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical

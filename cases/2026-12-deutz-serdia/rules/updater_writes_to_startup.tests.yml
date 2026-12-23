@@ -1,0 +1,19 @@
+evidence:
+  - 'The genuine updater, DeutzUpdateTool.exe, writes scripts, a program and a shortcut to the Startup folder'
+positives:
+  - name: script from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files (x86)\Sontheim\DeutzUpdateTool\DeutzUpdateTool.exe'
+      TargetFilename: 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\zz9911_beacon.vbs'
+negatives:
+  - name: the updater updates its software
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files (x86)\Sontheim\DeutzUpdateTool\DeutzUpdateTool.exe'
+      TargetFilename: 'C:\Program Files (x86)\Sontheim\DeutzUpdateTool\content.xml'
+  - name: another installer adds a shortcut
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      TargetFilename: 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\Tool.lnk'

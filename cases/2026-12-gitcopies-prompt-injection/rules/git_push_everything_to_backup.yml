@@ -1,0 +1,26 @@
+title: Git Pushes All Branches Or Tags To A Remote Named Backup
+id: e5e0e6da-04e5-53ae-b9f6-403dbd62a3a8
+status: experimental
+description: |
+  Detects the commands that the injected file tells coding agents to run. The name of the server is not
+  part of them, so check with git remote -v where the copy went.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-05-AI-agent-targeted-index.md-files.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.exfiltration
+  - attack.t1567.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\git.exe'
+    CommandLine|contains:
+      - 'push backup --all'
+      - 'push backup --tags'
+  condition: selection
+falsepositives:
+  - Developers who have a backup server of their own with this name
+level: medium

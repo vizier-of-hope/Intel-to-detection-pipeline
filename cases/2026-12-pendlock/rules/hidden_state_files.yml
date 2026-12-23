@@ -1,0 +1,27 @@
+title: Pendlock Logs Or State Files In Windows Cache Folders
+id: f5cb8b83-d514-5766-9314-e376d4e956bb
+status: experimental
+description: |
+  Detects files named container- in the browser cache folder, where Pendlock keeps keystrokes, and
+  files named crl- in a MachineCache folder. Windows itself has a file named container.dat there,
+  without the hyphen.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains:
+      - '\INetCache\IE\container-'
+      - '\Crypto\RSA\MachineCache\crl-'
+    TargetFilename|endswith: '.dat'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

@@ -1,0 +1,40 @@
+evidence:
+  - 'a renamed Microsoft program as msedge.exe with a malicious msedge.dll in C:\Users\Public\ME'
+positives:
+  - name: first copy
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\Public\ME\msedge.exe'
+      ParentImage: 'C:\Users\kim\AppData\Local\Microsoft\QMWeiyun\QMWeiyun.exe'
+      CommandLine: 'msedge.exe'
+  - name: installed copy
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\Microsoft Edge\Edge\msedge.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\ProgramData\Microsoft Edge\Edge\msedge.exe" 200 0'
+negatives:
+  - name: Edge
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'msedge.exe'
+  - name: 64-bit Edge
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'msedge.exe'
+  - name: Edge installed for one user
+    origin: synthetic
+    event:
+      Image: 'C:\Users\kim\AppData\Local\Microsoft\Edge SxS\Application\msedge.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'msedge.exe'
+  - name: another program in the public folder
+    origin: synthetic
+    event:
+      Image: 'C:\Users\Public\ME\setup.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'setup.exe'

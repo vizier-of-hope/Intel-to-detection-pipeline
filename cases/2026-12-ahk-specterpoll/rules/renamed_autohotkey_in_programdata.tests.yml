@@ -1,0 +1,24 @@
+evidence:
+  - 'The installer creates C:\ProgramData\SpecterPoll with a renamed AutoHotkey interpreter'
+positives:
+  - name: program from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\SpecterPoll\SpecterPoll.exe'
+      OriginalFileName: 'AutoHotkey.exe'
+negatives:
+  - name: AutoHotkey under its own name
+    origin: synthetic
+    event:
+      Image: 'C:\ProgramData\chocolatey\lib\autohotkey\AutoHotkey.exe'
+      OriginalFileName: 'AutoHotkey.exe'
+  - name: a tool made with AutoHotkey
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Hotkeys\hotkeys.exe'
+      OriginalFileName: 'AutoHotkey.exe'
+  - name: another program in ProgramData
+    origin: synthetic
+    event:
+      Image: 'C:\ProgramData\Vendor\update.exe'
+      OriginalFileName: 'update.exe'

@@ -1,0 +1,40 @@
+evidence:
+  - 'The attacker asks for web.config by its short name, for example WEB~1.CON'
+  - 'If the short name exists, the Win32 status is 0'
+positives:
+  - name: one digit
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/WEB~1.CON'
+      sc-status: 404
+      sc-win32-status: 0
+  - name: two digits
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/WEB~12.CON'
+      sc-status: 404
+      sc-win32-status: 0
+negatives:
+  - name: the short name does not exist
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/WEB~1.CON'
+      sc-status: 404
+      sc-win32-status: 2
+  - name: an ordinary missing page
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/old.html'
+      sc-status: 404
+      sc-win32-status: 0
+  - name: a file with such a name
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/files/notes~1.txt'
+      sc-status: 200
+      sc-win32-status: 0

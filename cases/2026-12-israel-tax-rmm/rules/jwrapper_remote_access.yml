@@ -1,0 +1,23 @@
+title: Remote Management Tool Runs From The JWrapper Folder
+id: 8e16f1ea-8609-5149-a3de-45e4f609efea
+status: experimental
+description: |
+  Detects programs in the folder that this remote management tool uses. The tool is legitimate: if
+  your organisation uses it, filter on your own server instead.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-22-phishing-campaign-delivers-RMM-tool.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1219
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains: '\ProgramData\JWrapper-Remote Access\'
+  condition: selection
+falsepositives:
+  - Approved use of the same tool
+level: medium

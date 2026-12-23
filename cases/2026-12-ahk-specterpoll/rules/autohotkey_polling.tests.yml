@@ -1,0 +1,25 @@
+evidence:
+  - 'followed by -Trade, or -NewClickFix in an older sample'
+  - 'The User-Agent header is AutoHotkey'
+positives:
+  - name: observed path
+    origin: reconstructed
+    event:
+      c-uri: 'http://173.0.62.242/2817364509-Trade'
+      c-useragent: 'AutoHotkey'
+  - name: older path
+    origin: reconstructed
+    event:
+      c-uri: 'http://168.119.5.122/2817364509-NewClickFix'
+      c-useragent: 'AutoHotkey'
+negatives:
+  - name: a harmless script
+    origin: synthetic
+    event:
+      c-uri: 'https://www.example.com/version.txt'
+      c-useragent: 'AutoHotkey'
+  - name: a browser
+    origin: synthetic
+    event:
+      c-uri: 'https://www.example.com/Fair-Trade'
+      c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'

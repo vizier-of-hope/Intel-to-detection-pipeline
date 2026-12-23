@@ -1,0 +1,34 @@
+evidence:
+  - 'msiexec install UEMSAgent.msi silently with the transform file UEMSAgent.mst'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'msiexec /i C:\111a\UEMSAgent.msi TRANSFORMS=C:\111a\UEMSAgent.mst /qn'
+negatives:
+  - name: another installation
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\msiexec.exe'
+      ParentImage: 'C:\Users\User\AppData\Local\Temp\OpenOffice 4.1.14 (en-US) Installation Files\setup.exe'
+      CommandLine: 'C:\Windows\SysWOW64\\msiexec.exe  SETUP_USED=1 /I "C:\Users\User\AppData\Local\Temp\OpenOffice 4.1.14 (en-US) Installation Files\openoffice4114.msi" /qr '
+  - name: the agent without a transform
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'msiexec /i C:\Setup\UEMSAgent.msi'
+  - name: another product with a transform
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'msiexec /i C:\Setup\reader.msi TRANSFORMS=company.mst'
+  - name: the files are copied
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd.exe /c copy C:\Setup\UEMSAgent.msi + UEMSAgent.mst D:\'

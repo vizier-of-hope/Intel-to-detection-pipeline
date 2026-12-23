@@ -1,0 +1,26 @@
+evidence:
+  - 'sets the Run value QMWeiyunUpdat'
+  - 'Run value QQMusicSvrUpdat and loads VShell'
+positives:
+  - name: first program
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\kim\Music\81DDE99A@2026\QMWeiyun.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\QMWeiyunUpdat'
+      Details: 'C:\Users\kim\Music\81DDE99A@2026\QMWeiyun.exe'
+  - name: second program
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\Public\musickk\QQMusicSvr.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\QQMusicSvrUpdat'
+      Details: 'C:\Users\Public\musickk\QQMusicSvr.exe'
+negatives:
+  - name: a program registers itself
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\user\AppData\Local\Temp\D7C881~1\target.exe'
+      TargetObject: 'HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run\GoogleDriveFS'
+      Details: 'C:\Program Files\Google\Drive File Stream\54.0.3.0\GoogleDriveFS.exe --startup_mode'

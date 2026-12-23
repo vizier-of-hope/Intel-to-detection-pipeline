@@ -1,0 +1,26 @@
+title: Short File Name Found On IIS
+id: 68c97630-a5a3-546c-96e1-604630d7a506
+status: experimental
+description: |
+  Detects requests for a short file name, such as WEB~1.CON, that IIS answers with 404 although the name
+  exists. It is the first step of IIS2Bleed, and also what scanners for short names do.
+references:
+  - https://github.com/elastic/detection-rules/blob/main/rules/windows/initial_access_iis_http_sys_iis2bleed_memory_disclosure.toml
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem:
+      - '*~?.*'
+      - '*~??.*'
+    sc-status: 404
+    sc-win32-status: 0
+  condition: selection
+falsepositives:
+  - Scanners that look for short names. Look for status 206 to the same client
+level: low

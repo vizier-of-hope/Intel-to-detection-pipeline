@@ -1,0 +1,28 @@
+title: Renamed AutoHotkey In ProgramData
+id: d82c5774-b087-5367-b4e3-ab4635c83514
+status: experimental
+description: |
+  Detects the AutoHotkey interpreter under another name below C:\ProgramData. The name inside the file
+  stays AutoHotkey.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-16-AutoHotkey-Polling-Backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.010
+  - attack.stealth
+  - attack.t1036.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|startswith: 'C:\ProgramData\'
+    OriginalFileName|startswith: 'AutoHotkey'
+  filter_name:
+    Image|contains: '\AutoHotkey'
+  condition: selection and not filter_name
+falsepositives:
+  - Tools made with AutoHotkey that install to ProgramData
+level: high

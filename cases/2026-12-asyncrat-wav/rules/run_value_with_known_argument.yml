@@ -1,0 +1,27 @@
+title: Run Value Starts A Program In ProgramData With -sleep Or /init
+id: 9f011908-9de1-5110-94b2-b411c09259cb
+status: experimental
+description: |
+  Detects Run and RunOnce values that start a program below C:\ProgramData with one of the arguments
+  this malware uses.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-14-Async-RAT-activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\CurrentVersion\Run'
+    Details|contains: 'C:\ProgramData\'
+    Details|endswith:
+      - ' -sleep'
+      - ' /init'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

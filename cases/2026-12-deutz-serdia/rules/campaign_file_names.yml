@@ -1,0 +1,25 @@
+title: File Name Beginning With zz9911
+id: 47425cc5-ac32-5d41-b8be-9d142a5f87bc
+status: experimental
+description: |
+  Detects files and folders with the number that marks this attack. A later attack will probably use
+  another number.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.005
+  - attack.credential-access
+  - attack.t1555.003
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: '\zz9911'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

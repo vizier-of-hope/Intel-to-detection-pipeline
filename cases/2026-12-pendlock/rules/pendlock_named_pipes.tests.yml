@@ -1,0 +1,25 @@
+evidence:
+  - 'through a named pipe called svchost_ or opsmanager_ plus eight characters'
+  - 'MSI_DU_ plus 16 hexadecimal characters for screenshots'
+positives:
+  - name: Pendlock
+    origin: reconstructed
+    event:
+      PipeName: '\svchost_4fa91c02'
+      Image: 'C:\Windows\System32\cmd.exe'
+  - name: OpsAgent
+    origin: reconstructed
+    event:
+      PipeName: '\opsmanager_48213377'
+      Image: 'C:\Windows\System32\cmd.exe'
+  - name: screenshots
+    origin: reconstructed
+    event:
+      PipeName: '\MSI_DU_0a1b2c3d4e5f6071'
+      Image: 'C:\Windows\System32\msiexec.exe'
+negatives:
+  - name: a Windows pipe
+    origin: synthetic
+    event:
+      PipeName: '\wkssvc'
+      Image: 'C:\Windows\System32\svchost.exe'

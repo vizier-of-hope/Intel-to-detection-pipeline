@@ -1,0 +1,20 @@
+evidence:
+  - 'The program injects its payload into explorer.exe with CreateRemoteThread'
+  - 'it runs from a folder named Rar$EX plus random characters in %TEMP%'
+positives:
+  - name: program from the report
+    origin: reconstructed
+    event:
+      SourceImage: 'C:\Users\kim\AppData\Local\Temp\Rar$EXb0.112\obisia-client.exe'
+      TargetImage: 'C:\Windows\explorer.exe'
+negatives:
+  - name: an installed program does it
+    origin: synthetic
+    event:
+      SourceImage: 'C:\Program Files\Tool\hook.exe'
+      TargetImage: 'C:\Windows\explorer.exe'
+  - name: into its own child process
+    origin: synthetic
+    event:
+      SourceImage: 'C:\Users\kim\AppData\Local\Temp\Rar$EXb0.112\setup.exe'
+      TargetImage: 'C:\Users\kim\AppData\Local\Temp\is-1\setup.tmp'

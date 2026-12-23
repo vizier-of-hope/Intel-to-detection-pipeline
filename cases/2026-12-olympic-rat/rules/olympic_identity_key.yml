@@ -1,0 +1,22 @@
+title: Registry Key Of Olympic RAT
+id: 344b4158-8fc3-5232-82bd-0d9d60d05cd8
+status: experimental
+description: |
+  Detects the registry key in which Olympic RAT stores its identity.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.defense-impairment
+  - attack.t1112
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\Software\OlympicProject\'
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical

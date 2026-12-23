@@ -1,0 +1,34 @@
+evidence:
+  - 'The scripts run rundll32.exe with zzd64.dll from C:\ProgramData\zz9911probe'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\rundll32.exe'
+      ParentImage: 'C:\Windows\System32\wscript.exe'
+      CommandLine: '"rundll32.exe" "C:\ProgramData\zz9911probe\zzd64.dll", Run'
+negatives:
+  - name: rundll32.exe started by another program
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\rundll32.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\System32\rundll32.exe C:\Windows\System32\shell32.dll,SHCreateLocalServerRunDll {9aa46009-3ce0-458a-a354-715610a075e6} -Embedding'
+  - name: a script opens a Windows dialog
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\rundll32.exe'
+      ParentImage: 'C:\Windows\System32\wscript.exe'
+      CommandLine: 'rundll32.exe shell32.dll,Control_RunDLL'
+  - name: a script starts something else
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\System32\wscript.exe'
+      CommandLine: 'cmd.exe /c dir C:\ProgramData\Vendor'
+  - name: another program does it
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\rundll32.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'rundll32.exe C:\ProgramData\Vendor\tool.dll,Run'

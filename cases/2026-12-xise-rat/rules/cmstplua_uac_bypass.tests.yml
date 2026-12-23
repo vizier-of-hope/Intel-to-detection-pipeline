@@ -1,0 +1,22 @@
+evidence:
+  - 'through dllhost.exe and the CMSTPLUA COM object, {3E5FC7F9-9A51-4367-9063-A120244FBEC7}'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\SysWOW64\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\SysWOW64\dllhost.exe /Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7}'
+negatives:
+  - name: dllhost.exe with another object
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\SysWOW64\DllHost.exe /Processid:{16D99191-6280-4B33-A2F5-04805A0FC582}'
+  - name: someone looks the object up
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\reg.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'reg query HKCR\CLSID\{3E5FC7F9-9A51-4367-9063-A120244FBEC7}'

@@ -1,0 +1,25 @@
+title: Run Value Used By Golden Gh0st RAT
+id: 4fcc2803-e7fa-54c6-8ab1-00aef5e1a6b0
+status: experimental
+description: |
+  Detects the Run values QMWeiyunUpdat and QQMusicSvrUpdat. Both imitate programs by Tencent and lack
+  the last letter.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith:
+      - '\CurrentVersion\Run\QMWeiyunUpdat'
+      - '\CurrentVersion\Run\QQMusicSvrUpdat'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

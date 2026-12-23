@@ -1,0 +1,27 @@
+title: ManageEngine Agent Installed With A Transform File
+id: 31ff854a-2564-578d-aedf-7b3624811507
+status: experimental
+description: |
+  Detects a silent installation of the ManageEngine Endpoint Central agent with a transform file. The
+  transform file decides which server controls the computer. If you use the product, compare the
+  server with your own.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1219
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\msiexec.exe'
+    CommandLine|contains|all:
+      - 'UEMSAgent.msi'
+      - '.mst'
+  condition: selection
+falsepositives:
+  - Your own roll-out of ManageEngine Endpoint Central
+level: medium

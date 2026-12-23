@@ -1,0 +1,34 @@
+evidence:
+  - 'At the next logon Explorer starts the scripts with wscript.exe'
+positives:
+  - name: script from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: '"C:\Windows\System32\wscript.exe" "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\zz9911v10.vbs"'
+negatives:
+  - name: a script on the desktop
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'wscript.exe "C:\Users\kim\Desktop\report.vbs"'
+  - name: a JScript file in the Startup folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'wscript.exe "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\drives.js"'
+  - name: another program starts it
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wscript.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'wscript.exe "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\drives.vbs"'
+  - name: the file is edited
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\notepad.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'notepad.exe "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\drives.vbs"'

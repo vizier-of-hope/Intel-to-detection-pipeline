@@ -1,0 +1,32 @@
+evidence:
+  - 'create a kernel driver service for c:\Nu0wg2fv.sys'
+positives:
+  - name: driver from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\Nu0wg2fv\ImagePath'
+      Details: '\??\c:\Nu0wg2fv.sys'
+negatives:
+  - name: a real service with another path
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\system32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\DbxSvc\ImagePath'
+      Details: '%%SystemRoot%%\system32\DbxSvc.exe'
+  - name: installer notes the driver elsewhere
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\msiexec.exe'
+      TargetObject: 'HKLM\SOFTWARE\Vendor\ImagePath'
+      Details: 'c:\Nu0wg2fv.sys'
+  - name: another value of the service
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\services.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Services\Nu0wg2fv\DisplayName'
+      Details: 'c:\Nu0wg2fv.sys'

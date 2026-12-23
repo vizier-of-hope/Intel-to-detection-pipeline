@@ -1,0 +1,22 @@
+evidence:
+  - 'It starts itself again with the argument --elevated to get administrator rights'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\Downloads\svchost.exe'
+      ParentImage: 'C:\Users\kim\Downloads\svchost.exe'
+      CommandLine: '"C:\Users\kim\Downloads\svchost.exe" --elevated'
+negatives:
+  - name: the real svchost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'C:\Windows\System32\svchost.exe -k AppReadiness -p -s AppReadiness'
+  - name: another program with this argument
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Tool\tool.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'tool.exe --elevated'

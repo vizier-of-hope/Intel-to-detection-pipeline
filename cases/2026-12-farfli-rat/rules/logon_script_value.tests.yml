@@ -1,0 +1,26 @@
+evidence:
+  - 'the value UserInitMprLogonScript is set to a command that starts config.vbe at logon'
+  - 'puts config.vbe and noder.exe in C:\Users\Public\Documents'
+positives:
+  - name: value from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\Public\Documents\noder.exe'
+      TargetObject: 'HKLM\System\CurrentControlSet\Control\Session Manager\Environment\UserInitMprLogonScript'
+      Details: 'cmd.exe /c start "" "C:\Users\Public\Documents\config.vbe"'
+negatives:
+  - name: a company's logon script
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\svchost.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Environment\UserInitMprLogonScript'
+      Details: '\\fileserver\netlogon\logon.cmd'
+  - name: another environment variable
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\svchost.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Environment\SHARED'
+      Details: 'C:\Users\Public\Documents'

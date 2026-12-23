@@ -1,0 +1,16 @@
+evidence:
+  - 'The program starts again with the argument --evhs= and a process number'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Local\2DC8F040570B1000\Laporan_Rekonsiliasi_20261201.exe'
+      ParentImage: 'C:\Users\kim\AppData\Local\Temp\Rar$EXa1.rartemp\Laporan_Rekonsiliasi_20261201.exe'
+      CommandLine: 'Laporan_Rekonsiliasi_20261201.exe --evhs=7124'
+negatives:
+  - name: another program with arguments
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Program Files (x86)\Microsoft\EdgeWebView\Application\119.0.2151.44\msedgewebview2.exe'
+      ParentImage: 'C:\Program Files (x86)\Common Files\Foxit\Foxit PDF Reader\FoxitPDFReaderUpdateService.exe'
+      CommandLine: '--embedded-browser-webview=1 --webview-exe-name=FoxitPDFEditor.exe --webview-exe-version=13.1.0.17194 --noerrdialogs --embedded-browser-webview-dpi-awareness=1 --enable-features=msSingleSignOnOSForPrimaryAccountIsShared --mojo-named-platform-channel-pipe=14372.2912.17206653803826456057 --user-data-dir="C:\Users\User\AppData\Roaming\Foxit Software\Continuous\Foxit PDF Reader\FxWebView\EBWebView"'

@@ -1,0 +1,28 @@
+evidence:
+  - 'to 0 and runs CiTool.exe -r'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\CiTool.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: '"C:\Windows\system32\CiTool.exe" -r'
+negatives:
+  - name: PowerShell lists the policies
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\CiTool.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'CiTool.exe -lp'
+  - name: a management service reloads them
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\CiTool.exe'
+      ParentImage: 'C:\Windows\System32\omadmclient.exe'
+      CommandLine: 'CiTool.exe -r'
+  - name: PowerShell starts another program
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\ipconfig.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'ipconfig.exe -renew'

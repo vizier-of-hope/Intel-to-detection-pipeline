@@ -1,0 +1,21 @@
+title: Web Request With Pendlock's User Agent
+id: 06ffbffe-da99-50e9-afc7-161319b6b891
+status: experimental
+description: |
+  Detects the User-Agent header of Pendlock. Its traffic is encrypted, so the proxy must inspect TLS.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-useragent|startswith: 'WorkspaceCloud-SDK/'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

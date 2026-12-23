@@ -1,0 +1,23 @@
+title: Svchost Started With The Argument --elevated
+id: 11750e28-bfbe-5bda-9b88-fe02eab3a8e2
+status: experimental
+description: |
+  Detects a program named svchost.exe with an argument that the real one does not have.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-14-Evolution-of-LLM-driven-agent-named-Spectral.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\svchost.exe'
+    CommandLine|endswith: ' --elevated'
+  condition: selection
+falsepositives:
+  - Unknown
+level: critical

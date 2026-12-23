@@ -1,0 +1,30 @@
+title: Program Named Like Microsoft Edge Outside Its Folder
+id: 3c18cde5-c8b3-5ee5-a1bd-6fa70225c2dc
+status: experimental
+description: |
+  Detects msedge.exe running from a folder other than those of Microsoft Edge. The attacker renamed
+  another Microsoft program to msedge.exe so that it loads a malicious msedge.dll.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+  - attack.execution
+  - attack.t1574.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\msedge.exe'
+  filter_edge:
+    Image|contains:
+      - '\Program Files (x86)\Microsoft\Edge'
+      - '\Program Files\Microsoft\Edge'
+      - '\AppData\Local\Microsoft\Edge'
+  condition: selection and not filter_edge
+falsepositives:
+  - Portable copies of Edge used for tests
+level: high

@@ -367,3 +367,23 @@ def test_hashes_reach_elasticsearch_the_way_the_query_expects_them():
 
     assert stored("windows")["process.hash.sha256"] == sha256.lower()  # as ECS stores them
     assert stored("linux")["Hashes"] == f"SHA1={sha1},SHA256={sha256}"  # not mapped, so not split
+
+
+def test_numbers_reach_elasticsearch_the_way_the_query_expects_them():
+    from sigma.rule import SigmaRule
+
+    from i2d.engines import _elastic_types, _to_ecs, convert
+
+    source = """
+title: t
+logsource: {category: registry_set, product: windows}
+detection: {s: {Details: 'DWORD (0x00000010)'}, condition: s}
+"""
+    stored = _to_ecs(SigmaRule.from_yaml(source), {"Details": "DWORD (0x00000010)", "TargetObject": "HKLM\\A"})
+    assert f'`registry.data.strings`=="{stored["registry.data.strings"]}"' in convert(source, "elastic")[0]
+    assert stored["registry.path"] == "HKLM\\A"
+
+    types = _elastic_types([{"sc-status": 206, "event.code": 4720, "cs-uri-stem": "/"}])
+    assert {name: t["type"] for name, t in types.items()} == {
+        "sc-status": "long", "event.code": "keyword", "cs-uri-stem": "keyword",
+    }  # fmt: skip

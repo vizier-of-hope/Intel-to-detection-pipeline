@@ -1,0 +1,18 @@
+evidence:
+  - 'stores its settings in the registry key HKCU\SOFTWARE\RRCfg\PH'
+positives:
+  - name: key from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\Public\Documents\noder.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\RRCfg\PH'
+      Details: 'Binary Data'
+negatives:
+  - name: another program stores a setting
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\system32\mmc.exe'
+      TargetObject: 'HKU\S-1-5-21-2121334350-1110938707-2888912545-500\Software\Microsoft\Windows\CurrentVersion\Group Policy Objects\SIGMA.FR{D50DFB59-1899-45C7-845B-AAD0326CEFE1}User\Software\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging\**del.EnableScriptBlockInvocationLogging'
+      Details: ' '

@@ -1,0 +1,16 @@
+evidence:
+  - 'excludes folders and PowerShell itself from Defender with powershell.EXE -cOmma Add-MpPreference'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'powershell.EXE -cOmma Add-MpPreference -ExclusionPath C:\Windows\System32\OneDriveSoftwareAgentV12'
+negatives:
+  - name: ordinary way to write it
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'powershell -Command Add-MpPreference -ExclusionPath D:\Builds'

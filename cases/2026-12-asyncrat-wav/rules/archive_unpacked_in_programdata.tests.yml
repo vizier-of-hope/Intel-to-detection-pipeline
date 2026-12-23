@@ -1,0 +1,29 @@
+evidence:
+  - 'It drops 7za.exe and three archives in C:\ProgramData\APlayer'
+  - 'with the command 7za x *.7z -p321'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\APlayer\7za.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: '7za  x *.7z -p321'
+negatives:
+  - name: an installed 7za.exe
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Tool\7za.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: '7za x data.7z -pabc'
+  - name: without a password
+    origin: synthetic
+    event:
+      Image: 'C:\ProgramData\APlayer\7za.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: '7za x data.7z'
+  - name: another program
+    origin: synthetic
+    event:
+      Image: 'C:\ProgramData\chocolatey\choco.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'choco install tool -params x'

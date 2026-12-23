@@ -1,0 +1,30 @@
+title: Request That Injects Code Into A Vite Module
+id: 8b4dbc47-9397-5e5d-a114-c95d3b210870
+status: experimental
+description: |
+  Detects requests for one of Vite's virtual modules that also carry a file path or code. A normal
+  request for such a module names a Node.js module and nothing else.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-10-in-the-wild-exploitation-of-CVE-2026-140097.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  module:
+    cs-uri-stem|contains:
+      - '/@id/__vite-browser-external:'
+      - '/@id/__vite-optional-peer-dep:'
+  injected:
+    cs-uri-stem|contains:
+      - '/@fs/'
+      - 'import.meta.glob'
+      - 'child_process'
+  condition: module and injected
+falsepositives:
+  - Security scans of your own servers
+  - Encoded requests are missed if the log keeps them encoded
+level: high

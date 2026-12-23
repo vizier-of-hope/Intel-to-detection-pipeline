@@ -1,0 +1,24 @@
+title: Password-Protected Archive Unpacked With 7-Zip In ProgramData
+id: b998232b-7bcc-59b0-b1fe-a651837adf76
+status: experimental
+description: |
+  Detects a copy of 7za.exe below C:\ProgramData that unpacks an archive with a password.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-14-Async-RAT-activity.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1140
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|startswith: 'C:\ProgramData\'
+    Image|endswith: '\7za.exe'
+    CommandLine|contains: ' -p'
+  condition: selection
+falsepositives:
+  - Software that keeps its own 7-Zip in ProgramData and uses it for updates
+level: high
