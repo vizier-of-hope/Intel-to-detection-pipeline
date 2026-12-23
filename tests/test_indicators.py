@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 
 from i2d.corroborate import FeedFile
+from i2d.baseline import Baseline
 from i2d.models import Verdict
 
 SHA = "02b2d470e1bd063d57603501d393c77ea8c5a4d3d68c974a13181d84798e3d1c"
@@ -162,9 +163,16 @@ def test_infrastructure_goes_stale_but_hashes_do_not(judge):
 
 def test_indicator_in_known_good_telemetry_needs_an_analyst(judge, baseline):
     found = judge("# Indicators\n- vendor-site[.]net\n- 23.203.78[.]112\n- evil-host[.]com", baseline=baseline)
-    assert "100 time(s) in known-good" in why(found["vendor-site.net"])
-    assert "known-good" in why(found["23.203.78.112"])
+    assert "100 time(s) in your own logs (dns_query)" in why(found["vendor-site.net"])
+    assert "in your own logs (network_connection)" in why(found["23.203.78.112"])
     assert found["evil-host.com"].verdict is Verdict.ACCEPTED
+
+
+def test_the_packaged_logs_are_not_called_your_own(judge, baseline):
+    packaged = Baseline(baseline.directory)
+    packaged.own = set()
+    found = judge("# Indicators\n- vendor-site[.]net", baseline=packaged)
+    assert "100 time(s) in known-good telemetry" in why(found["vendor-site.net"])
 
 
 def feed(tmp_path, *rows) -> FeedFile:

@@ -210,7 +210,7 @@ def test_baseline_can_be_built_and_read_back(tmp_path, monkeypatch):
     assert module.build(tmp_path, tmp_path / "out") == {"dns_query": (2, 1)}
     built = Baseline(tmp_path / "out")
     assert built.events("dns_query") == [(2, KNOWN_GOOD["dns_query"][0])]
-    assert built.sightings("domain", "vendor-site.net") == 2
+    assert built.sightings("domain", "vendor-site.net") == {"dns_query": 2}
     with pytest.raises(FileNotFoundError):
         module.build(tmp_path / "out", tmp_path / "x")
 

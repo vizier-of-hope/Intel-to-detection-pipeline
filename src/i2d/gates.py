@@ -26,7 +26,7 @@ from sigma.plugins import InstalledSigmaPlugins
 from sigma.rule import SigmaRule
 from sigma.validation import SigmaValidator
 
-from . import attack
+from . import attack, weblogs
 from .baseline import VOLATILE, Baseline
 from .engines import LANGUAGES, ElasticEngine, RuleLogic, SqliteEngine, convert
 from .extract import refang, scan_line, url_host
@@ -224,9 +224,12 @@ def _gate_telemetry(result: RuleResult, logic: RuleLogic, category: str | None, 
             f"no real {category or 'logs of this type'}{' logs' if category else ''} to check fields against",
         )
         return
-    unknown = sorted(logic.fields - present - VOLATILE)
+    unknown = sorted(logic.fields - present - VOLATILE - weblogs.FIELDS.get(category, set()))
     if unknown:
         result.add("telemetry", FAIL, f"never populated in real {category} logs: {', '.join(unknown)}")
+    elif absent := sorted(logic.fields & weblogs.FIELDS.get(category, set()) - present):
+        result.add("telemetry", SKIP, f"your {category} logs do not have {', '.join(absent)}, or the baseline does "
+                                      "not keep it: check that this rule can fire on them")  # fmt: skip
     elif unchecked := sorted(logic.fields & VOLATILE):
         result.add("telemetry", SKIP, f"the baseline does not keep {', '.join(unchecked)}")
     else:

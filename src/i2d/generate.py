@@ -124,7 +124,7 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
          _host_event(known_good, "network_connection", "DestinationIp") or {}),
         ("inbound", "ioc_web_client", "Web Request From Malicious IP Address",
          "These addresses attack from outside. Behind a proxy or load balancer, match the forwarded client address.",
-         {"category": "webserver"}, "c-ip", {}),
+         {"category": "webserver"}, "c-ip", _host_event(baseline, "webserver", "c-ip") or {}),
         ("sign-in", "ioc_sign_in", "Cloud Sign-In From Malicious IP Address",
          "Needs the sign-in logs of Entra ID, with those of service principals.",
          {"product": "azure", "service": "signinlogs"}, "IPAddress", {}),

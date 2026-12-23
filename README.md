@@ -100,7 +100,7 @@ sign-in servers. They need a decision from someone on your team.
 | form | private and reserved addresses, truncated hashes, domains that cannot be registered |
 | assertion | things the report only mentions: its own citations, vendor names, file names, JA3 values, commit ids, and legitimate tools and services that were abused |
 | warninglist | public DNS, CDNs, popular sites, hashes of empty or common files ([MISP warninglists](https://github.com/MISP/misp-warninglists)) |
-| known-good | values that occur in the clean baseline |
+| known-good | values that occur in the clean baseline. If that is your own log, first rule out an attack |
 | age | infrastructure last seen too long ago; a "last seen" date next to an indicator counts before the report's own |
 | corroboration | a weak source with nobody to confirm it, sources that disagree, and "confirmation" that merely repeats this report |
 
@@ -224,9 +224,32 @@ pip install -e '.[baseline]'
 i2d baseline /path/to/evtx/ my-baseline/
 ```
 
+Web server and proxy logs need no extra package. Give a file or a directory (`.gz`, `.bz2` and `.xz` are fine):
+
 ```bash
-i2d run cases/2026-12-clickfix-nodejs --baseline my-baseline/
+i2d baseline /var/log/nginx/ my-baseline/ --type webserver
 ```
+
+```bash
+i2d baseline /var/log/squid/ my-baseline/ --type proxy
+```
+
+```bash
+i2d run cases/* --baseline my-baseline/
+```
+
+The packaged baseline fills in the kinds of log that yours does not have. For web logs, these formats are understood:
+
+| Format | Written by | Good to know |
+| --- | --- | --- |
+| W3C extended | IIS, Blue Coat/Symantec ProxySG | needs the `#Fields:` line at the top of the file |
+| common, combined | Apache, nginx, Tomcat; Squid if set to `combined` | common has no user agent |
+| Squid's own | Squid | no user agent, and no query strings unless `strip_query_terms off` is set |
+
+- **Look at each hit before you blame the rule.** A server on the internet is attacked all the time, so its log is never
+  quite clean. The report shows an example of what matched. If it was an attack, take it out of the log and build again.
+- **Keep the baseline to yourself.** It holds addresses, URLs and whatever people put in them. Git ignores `my-baseline/`.
+- A proxy that does not decrypt HTTPS sees only the host, so rules for full URLs cannot fire there.
 
 **Set your own limits.** Copy `src/i2d/data/policy.yaml` (maximum ages, minimum source grade, allowed false positives,
 warninglists) and pass it with `--policy`.
@@ -275,7 +298,7 @@ The test events travel inside the query, in the layout of Sentinel's tables. Not
 - Sentinel queries run on a real Kusto engine, but on made-up rows in the layout Microsoft publishes, not in a real
   workspace.
 - There is no packaged baseline for Linux, web server, GitHub, cloud, proxy, module-load, PowerShell script or Security
-  logs, so rules for those are provisional at best.
+  logs, so rules for those are provisional at best. For web server and proxy logs you can build your own.
 - The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
   live services.
 - For Splunk and Elasticsearch, only Windows/Sysmon rules get field mappings. Correlation rules are not supported.

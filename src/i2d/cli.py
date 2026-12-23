@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from . import attack, baseline, corroborate, expiry, pipeline, render, report
+from . import attack, baseline, corroborate, expiry, pipeline, render, report, weblogs
 from .engines import ElasticEngine
 from .models import Status
 from .sentinel import KustoEngine
@@ -21,10 +21,11 @@ MARK = {Status.PASS: "pass", Status.WARN: "WARN", Status.FAIL: "FAIL", Status.SK
 
 
 def _known_good(args) -> baseline.Baseline:
-    known_good = baseline.Baseline(args.baseline) if args.baseline else baseline.Baseline()
-    if not known_good.categories:
-        raise FileNotFoundError(f"no baseline (*.jsonl.xz) in {known_good.directory}")
-    return known_good
+    if not args.baseline:
+        return baseline.Baseline()
+    if not baseline.Baseline(args.baseline).categories:
+        raise FileNotFoundError(f"no baseline (*.jsonl.xz) in {args.baseline}")
+    return baseline.Baseline(args.baseline, fallback=baseline.PACKAGED)
 
 
 def _run(args) -> int:
@@ -89,7 +90,13 @@ def _attack(args) -> int:
 
 
 def _baseline(args) -> int:
-    for category, (events, unique) in baseline.build(args.evtx, args.out, set(args.category) or None).items():
+    if args.type != "sysmon":
+        events, unique, unread, example = baseline.build_web(args.logs, args.out, args.type)
+        print(f"{args.type}: {events} events, {unique} unique")
+        if unread:
+            print(f"{unread} lines not understood, such as {example}")
+        return 0
+    for category, (events, unique) in baseline.build(args.logs, args.out, set(args.category) or None).items():
         print(f"{category}: {events} events, {unique} unique")
     return 0
 
@@ -101,7 +108,9 @@ def main(argv: list[str] | None = None) -> int:
     def common(p) -> None:
         p.add_argument("--as-of", type=date.fromisoformat, metavar="DATE", help="judge indicator age as of this day")
         p.add_argument("--policy", type=Path, help="policy file (default: the packaged one)")
-        p.add_argument("--baseline", type=Path, help="known-good telemetry (default: the packaged goodware logs)")
+        p.add_argument(
+            "--baseline", type=Path, help="your own known-good logs; the packaged ones fill in what is missing"
+        )
         p.add_argument("--feed", type=Path, action="append", default=[], help="CSV feed to corroborate against")
         p.add_argument("--online", action="store_true", help="also ask ThreatFox / VirusTotal (needs API keys)")
 
@@ -126,17 +135,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--within", type=int, default=30, metavar="DAYS", help="how far to look ahead (default: 30)")
     p.add_argument("--as-of", type=date.fromisoformat, metavar="DATE", help="check as of this day (default: today)")
     p.add_argument("--policy", type=Path, help="policy file (default: the packaged one)")
-    p.add_argument("--baseline", type=Path, help="known-good telemetry (default: the packaged goodware logs)")
+    p.add_argument("--baseline", type=Path, help="your own known-good logs; the packaged ones fill in what is missing")
     p.set_defaults(run=_expiring)
 
     p = commands.add_parser("attack", help="rebuild the ATT&CK index from MITRE's enterprise-attack.json")
     p.add_argument("stix", type=Path)
     p.set_defaults(run=_attack)
 
-    p = commands.add_parser("baseline", help="build a known-good baseline from a directory of Sysmon EVTX files")
-    p.add_argument("evtx", type=Path)
+    p = commands.add_parser("baseline", help="build a known-good baseline from your own logs")
+    p.add_argument("logs", type=Path, help="a directory; for web server and proxy logs also a single file")
     p.add_argument("out", type=Path)
-    p.add_argument("--category", action="append", default=[], help="only this Sigma category (repeatable)")
+    p.add_argument("--type", choices=("sysmon", *weblogs.FIELDS), default="sysmon",
+                   help="what the logs are (default: sysmon, as EVTX files)")  # fmt: skip
+    p.add_argument("--category", action="append", default=[], help="Sysmon: only this Sigma category (repeatable)")
     p.set_defaults(run=_baseline)
 
     args = parser.parse_args(argv)

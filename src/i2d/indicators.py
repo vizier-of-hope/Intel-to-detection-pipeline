@@ -179,7 +179,12 @@ def _record_hits(ind: Indicator, hits: list[tuple[str, str]], policy: dict) -> N
 def _check_known_good(ind: Indicator, baseline: Baseline | None) -> None:
     """Does ordinary, clean activity already involve it?"""
     if baseline and (seen := baseline.sightings(ind.type, ind.value)):
-        ind.add("known-good", WARN, f"occurs {seen} time(s) in known-good telemetry")
+        detail = f"occurs {sum(seen.values())} time(s) in known-good telemetry"
+        if own := sorted(baseline.own & seen.keys()):
+            detail = (
+                f"occurs {sum(seen[c] for c in own)} time(s) in your own logs ({', '.join(own)}): rule out an attack"
+            )
+        ind.add("known-good", WARN, detail)
 
 
 def _own_last_seen(ind: Indicator, as_of: date) -> date | None:
