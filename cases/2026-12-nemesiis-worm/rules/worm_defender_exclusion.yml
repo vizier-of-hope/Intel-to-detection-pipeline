@@ -20,6 +20,9 @@ detection:
     TargetObject|endswith:
       - '\iis.exe'
       - '\iisadmin.exe'
+      - '\iisadmin.exe.exe'
+      - '\dllhost.exe'
+      - '\dll.exe'
       - '\sihosts.exe'
   condition: selection and name
 falsepositives:

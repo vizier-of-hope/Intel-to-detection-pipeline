@@ -172,8 +172,10 @@ attack:
 ```
 
 Say which way an address works. Under a heading such as "Source addresses", or described as a scanner, it is looked for
-among the clients in web server logs. Under "Sign-in addresses" it is looked for in the sign-in logs of Entra ID. Any
-other address is looked for among outgoing connections.
+among the clients in web server logs. Under "Sign-in addresses" it is looked for in the sign-in logs of Entra ID.
+Subheadings below these two change nothing. Any other address is looked for among outgoing connections. An address that
+works in several ways can be listed more than once. `validation.md` names the rules that look for each indicator, or says
+that there is none.
 
 1. Check the indicators: `i2d iocs cases/<name>/report.md`.
 2. Rules for the indicators are generated for you. Write rules for the behaviour, which outlasts them.

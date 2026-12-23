@@ -31,6 +31,15 @@ _CONTEXTS = [
                              r"|sha-?\d+|md5|domains?|urls?|ip addresses|traffic|payloads?|samples?)\b", re.I)),
 ]  # fmt: skip
 
+# Headings that say which way the addresses below them work. A fake login page is a server
+# that victims connect to, not a client that signs in.
+_LISTINGS = [
+    ("sign-in", re.compile(r"^(?!.*\b(?:fake|bogus|phish\w*|spoof\w*|imitat\w*|impersonat\w*|look-?alikes?|pages?"
+                           r"|sites?|portals?)\b)(?:[\w-]+ ){0,3}?(?:sign|log)[- ]?ins? (?:source )?(?:ip )?"
+                           r"(?:address(?:es)?|ips?)\b", re.I)),
+    ("inbound", re.compile(r"^(?:[\w-]+ ){0,2}?source (?:ip )?(?:address(?:es)?|ips?)\b", re.I)),
+]  # fmt: skip
+
 _URL = re.compile(r"\b(?:https?|ftp)://[^\s<>\"'`|\\^{}\u2014]+", re.I)  # an em dash ends a URL
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@((?:[\w-]+\.)+[\w-]{2,})")
 _IPV4 = re.compile(r"(?<![\w.])(\d{1,3}(?:\.\d{1,3}){3})(/\d{1,2})?(?!\.?\w)")
@@ -44,7 +53,7 @@ _BARE_URL = re.compile(rf"(?<![\w@/\\.-])({_HOST}|{_BARE_IP})(?::\d+)?/[^\s<>\"'
 _DOMAIN = re.compile(rf"(?:(?<![\w@/\\.%-])|(?<=//)|(?<=\\\\))({_HOST})(?![\w(])")
 _HASH_LABEL = re.compile(r"\b(md5|sha-?1|sha-?256)\b", re.I)
 _FILE = re.compile(r"\b(?!node\.js)[^\s\\/:*?\"<>|(),]+\.(?:exe|dll|sys|scr|com|cpl|ocx|bpl|msi|msp|js|jse|vbs|vbe"
-                   r"|wsf|hta|ps1|psm1|bat|cmd|zip|rar|7z|iso|img|vhdx?|cab|tar\.gz|tar|gz|whl|ya?ml|lnk|chm|one|docx?|docm|xlsx?|xlsm|pdf|html?|jar|py|elf|so|bin|dat|sh"
+                   r"|wsf|hta|ps1|psm1|bat|cmd|zip|rar|7z|iso|img|vhdx?|cab|tar\.gz|tar|t?gz|whl|ya?ml|json|txt|lnk|chm|one|docx?|docm|xlsx?|xlsm|pdf|html?|jar|py|elf|so|bin|dat|sh"
                    r"|pak|tmp)\b", re.I)  # fmt: skip
 _FILE_LINE = re.compile(r"\bfile\s?(name|location|path)\b", re.I)
 _VERSION = re.compile(r"(?:\bversions?|\bver\.?|\bbuild|\bv|\w/)\s*$", re.I)
@@ -56,12 +65,23 @@ def refang(text: str) -> str:
     return text
 
 
-def _heading(line: str) -> str | None:
-    """Markdown headings, and the bare 'SOME TITLE:' lines plain-text reports use."""
-    if match := re.match(r"\s{0,3}#{1,6}\s+(.+)", line):
-        return match[1].strip(" #:")
+def _heading(line: str) -> tuple[int, str] | None:
+    """(level, text) of Markdown headings, and of the bare 'SOME TITLE:' lines plain-text reports use."""
+    if match := re.match(r"\s{0,3}(#{1,6})\s+(.+)", line):
+        return len(match[1]), match[2].strip(" #:")
     if re.match(r"[^\s\-*>|].{2,120}:\s*$", line):
-        return line.strip(" :")
+        return 7, line.strip(" :")
+    return None
+
+
+def _listing(headings: list[str]) -> str | None:
+    """What the nearest heading that says so makes of the addresses below it. In a list of
+    sign-in addresses, a subheading such as 'Hong Kong' does not change what they are."""
+    for heading in reversed(headings):
+        if kind := next((name for name, pattern in _LISTINGS if pattern.search(heading)), None):
+            return kind
+        if _context(heading) != "prose":
+            break
     return None
 
 
@@ -101,6 +121,16 @@ def _file_near(lines: list[str], i: int) -> str | None:
         if _FILE_LINE.search(line) and (match := _FILE.search(line)):
             return match[0]
     return None
+
+
+def _is_own_name(line: str, digest: str, name: str) -> bool:
+    """Whether only a label stands between a hash and a file name. 'SHA-256, a.zip' names the
+    file, 'SHA-256, program unpacked from a.zip' does not."""
+    start, at = line.lower().find(digest), line.find(name)
+    if start < 0 or at < 0:
+        return False
+    between = line[start + len(digest) : at] if at > start else line[at + len(name) : start]
+    return not re.sub(r"\b(?:sha-?256|sha-?1|md5|hash|file ?name|file|name)\b|[\W_]", "", between, flags=re.I)
 
 
 def scan_line(line: str) -> list[tuple[str, str]]:
@@ -147,10 +177,14 @@ def scan_line(line: str) -> list[tuple[str, str]]:
 
 def extract(report: Report) -> list[Indicator]:
     found: dict[tuple[str, str], Indicator] = {}
-    section, context = "", "prose"
+    section, context, listing = "", "prose", None
+    path: list[tuple[int, str]] = []
     for i, raw in enumerate(report.lines):
         if (heading := _heading(raw)) is not None:
-            section, context = heading, _context(heading)
+            path = [*(h for h in path if h[0] < heading[0]), heading]
+            section, context = heading[1], _context(heading[1])
+            if (listing := _listing([text for _, text in path])) and context == "prose":
+                context = "indicator"
         for type_, value in scan_line(refang(raw)):
             indicator = found.setdefault((type_, value), Indicator(type_, value))
             indicator.occurrences.append(
@@ -160,10 +194,13 @@ def extract(report: Report) -> list[Indicator]:
                     section=section,
                     context=context,
                     defanged=value.lower() not in raw.lower(),
+                    listing=listing,
                 )
             )
             if type_ in HASHES.values() and not indicator.file_name:
-                indicator.file_name = _file_near(report.lines, i)
+                if name := _file_near(report.lines, i):
+                    indicator.file_name = name
+                    indicator.file_exact = name not in raw or _is_own_name(raw, value, name)
     return list(found.values())
 
 

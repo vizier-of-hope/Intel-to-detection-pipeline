@@ -1,9 +1,9 @@
-title: Program Named Like The Loader Of The NemesIIS Worm
+title: Program Named Like A Part Of The NemesIIS Worm
 id: 76a1a15d-bcbb-58ba-85ba-40f274acf0e3
 status: experimental
 description: |
-  Detects programs with the names the loader has used. Windows has no program called iis.exe or
-  iisadmin.exe. Your own software might.
+  Detects programs with the names that loader and worm have used. Windows has no program with one of
+  these names, its own is called sihost.exe. Your own software might.
 references:
   - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
 author: i2d
@@ -21,6 +21,7 @@ detection:
       - '\iisadmin.exe'
       - '\iisadmin.exe.exe'
       - '\dll.exe'
+      - '\sihosts.exe'
   condition: selection
 falsepositives:
   - Own tools with such a short name

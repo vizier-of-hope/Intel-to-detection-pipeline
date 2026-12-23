@@ -4,7 +4,8 @@ status: experimental
 description: |
   Detects sign-ins to Entra ID by an application of Ivanti from the four places Ivanti names.
   Change the name if your organisation called the application something else.
-  Expects the fields of the table AADServicePrincipalSignInLogs.
+  Expects the fields of the table AADServicePrincipalSignInLogs. Check in your own
+  log that Location holds two-letter country codes: Microsoft does not document it clearly.
 references:
   - https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident
 author: i2d

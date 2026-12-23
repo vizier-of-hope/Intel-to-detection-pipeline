@@ -1,0 +1,25 @@
+evidence:
+  - 'It adds its own paths and processes to the exclusions of Microsoft Defender'
+positives:
+  - name: a folder excluded by the worm
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths\C:\Windows\Temp'
+      Details: 'DWORD (0x00000000)'
+negatives:
+  - name: folder excluded by group policy
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\System32\svchost.exe'
+      TargetObject: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions\Paths\D:\SQL'
+      Details: '0'
+  - name: another setting of Defender
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Signature Updates\SignaturesLastUpdated'
+      Details: 'Binary Data'

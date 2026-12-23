@@ -1,31 +1,44 @@
 evidence:
   - 'This loader has been seen as iis.exe, iisadmin.exe, iisadmin.exe.exe, dllhost.exe and dll.exe'
+  - 'The download paths are /sys/iis.exe and /sys/sihosts.exe'
 positives:
-  - name: loader as iis.exe
+  - name: running as iis.exe
     origin: reconstructed
     event:
       Image: 'C:\Windows\Temp\iis.exe'
       ParentImage: 'C:\Windows\System32\cmd.exe'
       CommandLine: 'iis.exe'
-  - name: loader as iisadmin.exe
+  - name: running as iisadmin.exe
     origin: reconstructed
     event:
       Image: 'C:\Windows\Temp\iisadmin.exe'
       ParentImage: 'C:\Windows\System32\cmd.exe'
       CommandLine: 'iisadmin.exe'
-  - name: loader as iisadmin.exe.exe
+  - name: running as iisadmin.exe.exe
     origin: reconstructed
     event:
       Image: 'C:\Windows\Temp\iisadmin.exe.exe'
       ParentImage: 'C:\Windows\System32\cmd.exe'
       CommandLine: 'iisadmin.exe.exe'
-  - name: loader as dll.exe
+  - name: running as dll.exe
     origin: reconstructed
     event:
       Image: 'C:\Windows\Temp\dll.exe'
       ParentImage: 'C:\Windows\System32\cmd.exe'
       CommandLine: 'dll.exe'
+  - name: running as sihosts.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\sihosts.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'sihosts.exe'
 negatives:
+  - name: the real sihost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\sihost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'sihost.exe'
   - name: the real setup tool of IIS
     origin: observed # packaged baseline
     event:

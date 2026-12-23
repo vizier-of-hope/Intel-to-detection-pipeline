@@ -40,6 +40,7 @@ class Occurrence:
     section: str
     context: str  # indicator | reference | benign | prose
     defanged: bool
+    listing: str | None = None  # the headings above say it is a list of sign-in or inbound addresses
 
 
 @dataclass
@@ -58,6 +59,7 @@ class Indicator:
     value: str
     occurrences: list[Occurrence] = field(default_factory=list)
     file_name: str | None = None  # hashes only: the file the report ties it to
+    file_exact: bool = False  # the name stands right next to the hash, so it is the file's own
     # Addresses only: victims connect to it (outbound), it connects to victims (inbound),
     # it signs in to their cloud accounts (sign-in), or several of these.
     directions: set[str] = field(default_factory=lambda: {"outbound"})
@@ -66,6 +68,7 @@ class Indicator:
     corroboration: str = "single-source"  # single-source | corroborated | disputed
     valid_until: date | None = None
     decision: str | None = None
+    rules: list[str] = field(default_factory=list)  # the generated rules that look for it
 
     @property
     def key(self) -> tuple[str, str]:

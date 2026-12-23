@@ -71,3 +71,9 @@ suspended that service. It has not said whether the two are connected.
 # Source addresses
 
 - 82.47.0[.]124 - the attacker tested a webhook address from here
+
+None of the analyses we found says whether the next two received data or were used to get in, so they
+are also listed here and looked for both ways:
+
+- 154.192.25[.]245
+- 84.75.40[.]249

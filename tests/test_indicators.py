@@ -209,3 +209,8 @@ def test_analyst_decides_doubtful_cases_but_not_impossible_ones(judge):
     private = judge(body, decisions=decide("10.1.2.3"))["10.1.2.3"]
     assert private.verdict is Verdict.REJECTED
     assert "cannot overrule" in why(private)
+
+
+def test_addresses_under_a_sign_in_heading_count_as_listed(judge):
+    found = judge("# Sign-in addresses\n## Hong Kong\n- 43.129.162.44\n# Indicators\n- evil-host[.]com")
+    assert found["43.129.162.44"].verdict is Verdict.REVIEW  # not defanged, but not mere prose either

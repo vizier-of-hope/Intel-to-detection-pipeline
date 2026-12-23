@@ -60,7 +60,22 @@ def test_run_writes_validated_rules_and_the_evidence(case, run, tmp_path):
     assert verdicts["104.16.1.1"] == "review"
     data = json.loads((out / "validation.json").read_text())
     assert data["ok"] is True
+    assert {tuple(i["directions"]) for i in data["indicators"]} == {("outbound",)}
     assert "evil-host[.]com" in (out / "validation.md").read_text()
+
+
+def test_the_report_says_which_rules_look_for_an_indicator(case, run, tmp_path):
+    package, program = "0c5486f1" * 8, "1d6597a2" * 8
+    body = f"# Indicators\n- {package} - SHA-256, evil-1.0.tgz\n- {program} - SHA-256, miner.elf\n"
+    code, output = run("run", case(body=body, platform="linux"))
+    assert code == 0, output
+    out = tmp_path / "out" / "case-1"
+    with open(out / "indicators.csv") as f:
+        rules = {row["value"]: row["rules"] for row in csv.DictReader(f)}
+    assert rules == {package: "", program: "ioc_process_creation"}
+    lines = (out / "validation.md").read_text().splitlines()
+    assert any(package in line and "| none |" in line for line in lines)
+    assert any(program in line and "| ioc_process_creation |" in line for line in lines)
 
 
 def test_rejected_rule_is_reported_but_never_written(case, run, tmp_path):

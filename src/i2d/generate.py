@@ -28,7 +28,10 @@ _HASH_SOURCE = {
     "dll": "image_load", "cpl": "image_load", "ocx": "image_load", "bpl": "image_load", "sys": "driver_load",
 }  # fmt: skip
 # Sysmon for Linux only hashes programs that run, which these never do.
-_NEVER_RUN = {"whl", "gz", "tgz", "zip", "tar", "yml", "yaml", "json", "txt"}
+_NEVER_RUN = {
+    "whl", "gz", "tgz", "tar", "zip", "rar", "7z", "cab", "iso", "img", "yml", "yaml", "json", "txt",
+    "html", "htm", "pdf", "doc", "docx", "docm", "xls", "xlsx", "xlsm",
+}  # fmt: skip
 
 # The shape of Sysmon's hash field, for log sources the baseline has no example of.
 _HASHES = f"SHA1={'1' * 40},MD5={'1' * 32},SHA256={'1' * 64},IMPHASH={'1' * 32}"
@@ -50,6 +53,8 @@ def _case(name: str, origin: str, event: dict) -> dict:
 
 def build(indicators: list[Indicator], report: Report, baseline: Baseline, author: str = "i2d") -> list[tuple]:
     """[(file stem, rule YAML, tests)] for every kind of accepted indicator."""
+    for ind in indicators:
+        ind.rules = []
     accepted = [i for i in indicators if i.verdict is Verdict.ACCEPTED]
     out = []
 
@@ -75,6 +80,8 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
         }
         if isinstance(expires, date):
             rule["expires"] = expires.isoformat()
+        for ind in group:
+            ind.rules.append(stem)
         out.append((stem, yaml.safe_dump(rule, sort_keys=False, allow_unicode=True, width=110), tests))
 
     platform = {"product": report.platform}
@@ -127,7 +134,9 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
         values = [i.value for i in group]
         origin = "transplant" if host else "synthetic"
         other = (
-            {"ResultType": 0} if direction == "sign-in" else {"cs-method": "GET", "cs-uri-stem": "/", "sc-status": 200}
+            {"ResultType": "0"}
+            if direction == "sign-in"
+            else {"cs-method": "GET", "cs-uri-stem": "/", "sc-status": 200}
         )
         base = host or other
         # Real addresses that a substring match would confuse with the listed ones.
@@ -160,7 +169,7 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
     for ind in (i for i in accepted if i.type in HASHES.values()):
         extension = ind.file_name.rpartition(".")[2].lower() if ind.file_name else None
         if not windows:
-            sources = [] if extension in _NEVER_RUN else ["process_creation"]
+            sources = [] if ind.file_exact and extension in _NEVER_RUN else ["process_creation"]
         elif extension is None:  # nobody said what the file is: look everywhere
             sources = ["process_creation", "image_load", "create_stream_hash"]
         else:

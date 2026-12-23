@@ -7,6 +7,12 @@ positives:
       Image: 'C:\Windows\Temp\dllhost.exe'
       ParentImage: 'C:\Windows\System32\cmd.exe'
       CommandLine: 'dllhost.exe'
+  - name: loader next to the IIS worker process
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\inetsrv\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\inetsrv\w3wp.exe'
+      CommandLine: 'dllhost.exe'
 negatives:
   - name: the real 32-bit one
     origin: observed # packaged baseline

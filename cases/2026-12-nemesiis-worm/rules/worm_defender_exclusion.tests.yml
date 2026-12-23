@@ -15,6 +15,27 @@ positives:
       Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
       TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\iisadmin.exe'
       Details: 'DWORD (0x00000000)'
+  - name: exclusion of iisadmin.exe.exe
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\iisadmin.exe.exe'
+      Details: 'DWORD (0x00000000)'
+  - name: exclusion of dll.exe
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\dll.exe'
+      Details: 'DWORD (0x00000000)'
+  - name: exclusion of dllhost.exe
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\dllhost.exe'
+      Details: 'DWORD (0x00000000)'
   - name: exclusion of sihosts.exe
     origin: reconstructed
     event:
@@ -44,6 +65,27 @@ negatives:
       Image: 'C:\Windows\explorer.exe'
       TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\iisadmin.exe'
       Details: 'C:\Tools\iisadmin.exe'
+  - name: iisadmin.exe.exe elsewhere in the registry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\explorer.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\iisadmin.exe.exe'
+      Details: 'C:\Tools\iisadmin.exe.exe'
+  - name: dll.exe elsewhere in the registry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\explorer.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\dll.exe'
+      Details: 'C:\Tools\dll.exe'
+  - name: dllhost.exe elsewhere in the registry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\explorer.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\dllhost.exe'
+      Details: 'C:\Tools\dllhost.exe'
   - name: sihosts.exe elsewhere in the registry
     origin: synthetic
     event:

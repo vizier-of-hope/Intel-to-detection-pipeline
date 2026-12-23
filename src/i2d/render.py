@@ -84,16 +84,25 @@ def markdown(result: CaseResult) -> str:
     out += ["## Indicators", ""]
     for verdict, note in (
         (Verdict.REVIEW, "Not used in any rule until an analyst records a decision in `decisions.yml`."),
-        (Verdict.ACCEPTED, "Used in rules."),
+        (Verdict.ACCEPTED, "Used in the rules named. 'none' means that no supported log would show it."),
         (Verdict.REJECTED, "Not used."),
     ):
         group = [i for i in result.indicators if i.verdict is verdict]
         if group:
+            used = verdict is Verdict.ACCEPTED
             out += [f"### {verdict.capitalize()} ({len(group)})", "", note, "",
-                    "| Type | Indicator | Valid until | Why |", "| --- | --- | --- | --- |",
-                    *(f"| {i.type} | `{defang(i)}` | {i.valid_until or ''} | {_cell(_reasons(i))} |" for i in group),
+                    f"| Type | Indicator | Valid until |{' Rules |' if used else ''} Why |",
+                    f"| --- | --- | --- |{' --- |' if used else ''} --- |",
+                    *(f"| {i.type} | `{defang(i)}` | {i.valid_until or ''} |"
+                      f"{f' {_rules(i, result)} |' if used else ''} {_cell(_reasons(i))} |" for i in group),
                     ""]  # fmt: skip
     return "\n".join(out)
+
+
+def _rules(ind: Indicator, result: CaseResult) -> str:
+    """The rules that really look for it: a rejected rule is never written."""
+    written = {Path(r.path).stem for r in result.rules if r.outcome is not Outcome.REJECTED}
+    return ", ".join(r for r in ind.rules if r in written) or "none"
 
 
 def write(result: CaseResult, out: Path) -> Path:
@@ -118,11 +127,13 @@ def write(result: CaseResult, out: Path) -> Path:
 
     with open(target / "indicators.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["type", "value", "verdict", "corroboration", "valid_until", "file_name", "lines", "why"])
+        writer.writerow(
+            ["type", "value", "verdict", "corroboration", "valid_until", "file_name", "lines", "rules", "why"]
+        )
         for i in result.indicators:
             lines = " ".join(str(o.line) for o in i.occurrences)
             writer.writerow([i.type, i.value, i.verdict, i.corroboration, i.valid_until or "", i.file_name or "",
-                             lines, _reasons(i)])  # fmt: skip
+                             lines, "" if (rules := _rules(i, result)) == "none" else rules, _reasons(i)])  # fmt: skip
 
     data = {
         "report": result.report.meta,
@@ -135,7 +146,7 @@ def write(result: CaseResult, out: Path) -> Path:
             {"outcome": r.outcome, **{k: v for k, v in asdict(r).items() if k != "source"}} for r in result.rules
         ],
     }
-    text = json.dumps(data, indent=2, default=str, ensure_ascii=False)
+    text = json.dumps(data, indent=2, default=lambda v: sorted(v) if isinstance(v, set) else str(v), ensure_ascii=False)
     (target / "validation.json").write_text(text + "\n", encoding="utf-8")
     (target / "validation.md").write_text(markdown(result), encoding="utf-8")
     return target
