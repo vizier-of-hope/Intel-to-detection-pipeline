@@ -13,6 +13,7 @@ from .attack import TECHNIQUE, check_technique
 from .models import Finding, Status
 
 REQUIRED = ("id", "title", "source", "source_url", "reliability", "published", "tlp")
+PLATFORMS = ("windows", "linux")
 TLP = ("CLEAR", "GREEN", "AMBER", "AMBER+STRICT", "RED")
 ID = re.compile(r"[A-Za-z0-9][\w.-]*", re.ASCII)
 CVE = re.compile(r"\bCVE-(\d{4})-(\d{4,})\b", re.I)
@@ -35,6 +36,11 @@ class Report:
         """When the activity was last observed; publication is the fallback."""
         value = self.meta.get("observed") or self.meta.get("published")
         return value if isinstance(value, date) else None
+
+    @property
+    def platform(self) -> str:
+        """What the attacked computers run. It decides which logs a rule reads."""
+        return self.meta.get("platform") or "windows"
 
     @property
     def references(self) -> list[str]:
@@ -71,6 +77,7 @@ def validate(report: Report, as_of: date) -> list[Finding]:
         f"Admiralty source grade {meta.get('reliability')}",
     )
     check("tlp", meta.get("tlp") in TLP, f"TLP:{meta.get('tlp')}")
+    check("platform", report.platform in PLATFORMS, f"{report.platform} (one of {', '.join(PLATFORMS)})")
 
     published, observed = meta.get("published"), meta.get("observed")
     for name, value in (("published", published), ("observed", observed)):

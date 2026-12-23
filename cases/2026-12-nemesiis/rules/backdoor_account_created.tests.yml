@@ -1,0 +1,35 @@
+evidence:
+  - 'a local administrator named svc_iis plus six hexadecimal characters'
+  - 'Others create accounts named svc32 and system32'
+positives:
+  - name: account with random ending
+    origin: reconstructed
+    event:
+      EventID: 4720
+      TargetUserName: 'svc_iis4f9a1c'
+      SubjectUserName: 'WEB01$'
+  - name: svc32
+    origin: reconstructed
+    event:
+      EventID: 4720
+      TargetUserName: 'svc32'
+      SubjectUserName: 'WEB01$'
+  - name: system32
+    origin: reconstructed
+    event:
+      EventID: 4720
+      TargetUserName: 'system32'
+      SubjectUserName: 'WEB01$'
+negatives:
+  - name: ordinary service account
+    origin: synthetic
+    event:
+      EventID: 4720
+      TargetUserName: 'svc_iis'
+      SubjectUserName: 'WEB01$'
+  - name: svc32 is enabled, not created
+    origin: synthetic
+    event:
+      EventID: 4722
+      TargetUserName: 'svc32'
+      SubjectUserName: 'WEB01$'

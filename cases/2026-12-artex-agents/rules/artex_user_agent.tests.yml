@@ -1,0 +1,47 @@
+evidence:
+  - 'Some agents name themselves in the User-Agent header'
+  - '"Mozilla/5.0 (security-testing; authorized)" and one ending in'
+positives:
+  - name: artex-recon
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (artex-recon)'
+  - name: api-recon skill
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (spa-api-recon spider)'
+  - name: recon-audit
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) recon-audit'
+  - name: claims to be authorised
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (security-testing; authorized)'
+negatives:
+  - name: ordinary browser
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  - name: harmless script
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/'
+      sc-status: 404
+      cs-user-agent: 'python-requests/2.34.2'

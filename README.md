@@ -25,8 +25,7 @@ pip install -e '.[dev]'
 i2d run cases/* --as-of 2026-12-23
 ```
 
-That validates the eight cases below, all real attacks that Palo Alto Networks Unit 42 published in December 2026. It
-takes about half a minute. Results go to `build/<case id>/`:
+That validates the eleven cases below, all real attacks. It takes about half a minute. Results go to `build/<case id>/`:
 
 | File | Content |
 | --- | --- |
@@ -45,14 +44,22 @@ Leave out `--as-of` in daily use. It pins the date for the examples, whose IP ad
 
 | Case | Attack | Behaviour the rules look for |
 | --- | --- | --- |
+| `2026-10-php2shell-potassium` | PHP2Shell, attempts to install the Potassium botnet on Linux web servers | PHP or Apache starting a shell that downloads, the bot in `/tmp` |
+| `2026-12-artex-agents` | ARTEX, AI agents that attack web applications | agents that name themselves, made-up page names they ask for |
 | `2026-12-clickfix-nodejs` | Hacked website, pasted msiexec command, Node.js backdoor | look-alike letters in msiexec switches, silent VBScript launcher |
 | `2026-12-iso-valleyrat` | Disk image sent by chat, DLL side-loading, ValleyRAT | fake EdgeUpdate directory, `VSPMsg.dll` in ProgramData |
 | `2026-12-jscript-screenconnect` | Fake tax document, script that repairs its own persistence, ScreenConnect | script run from a ZIP, silent script in a scheduled task |
 | `2026-12-mirth-cve-2026-128050` | Healthcare servers exploited within 13 hours of disclosure | shell started by the Mirth service, search for AWS keys |
 | `2026-12-mssql-writepage` | SQL Server password guessing, DLL written through the database | programs in `MSSQL\DATA`, downloads through xp_cmdshell, fake Defender names |
+| `2026-12-nemesiis` | NemesIIS, mass exploitation of IIS for ransomware, mining and remote access | IIS starting shells and download tools, fake svchost names, backdoor accounts |
 | `2026-12-remus-issue-replies` | Fake fixes in replies to bug reports, RemusStealer | PowerShell that assembles a download address, programs in the Windows cache |
 | `2026-12-teams-mister-shell` | Fake IT support on Teams, Quick Assist, Mister Shell and EtherRAT | batch file in a Run key, download of a portable Node.js |
 | `2026-12-tonrat-hospitality` | Photo archives for hotels, shortcut files, TonRAT | Run key `OneDrive` with a trailing space, hidden variables in cmd |
+
+The sources are Palo Alto Networks Unit 42 (nine cases), Bitdefender (NemesIIS) and Sophos (PHP2Shell). Three cases carry
+a `sightings.csv` with what other publishers say about the same indicators. For PHP2Shell, neither Sophos nor Arctic Wolf
+could confirm a successful attack, so that case describes attempts. All its rules, and those for ARTEX, are provisional:
+there is no clean Linux or web server log to measure them on.
 
 Some indicators in these cases are left in review on purpose, for example an attacker's server on shared Azure hosting and
 C2 addresses last seen between May and August. They need a decision from someone on your team.
@@ -80,7 +87,7 @@ an impossible value or one that is known to be harmless.
   reason: Subdomain belongs to the attacker alone, confirmed in passive DNS
 ```
 
-To compare against other sources, pass a CSV with `--feed` (columns `indicator,source,reference,verdict`, where the verdict
+To compare against other sources, pass a CSV with `--feed`, or put it in the case as `sightings.csv` (columns `indicator,source,reference,verdict`, where the verdict
 is `malicious` or `benign`). `--online` also asks ThreatFox and VirusTotal, using `ABUSECH_AUTH_KEY` and
 `VT_API_KEY`. Reports marked above TLP:GREEN are never looked up online.
 
@@ -111,6 +118,7 @@ no baseline for that log source), and **rejected** if any gate failed.
 cases/<name>/
   report.md               the intel
   decisions.yml           optional analyst decisions
+  sightings.csv           optional: the same indicators at other publishers
   rules/<rule>.yml        behaviour rules, in Sigma
   rules/<rule>.tests.yml  quotes and test events for each
 ```
@@ -128,10 +136,14 @@ reliability: B             # Admiralty grade of the source, A to F
 published: 2026-12-18
 observed: 2026-12-09       # optional: when the activity was last seen
 tlp: CLEAR
+platform: windows          # optional: or linux, if that is what was attacked
 attack:
   - {id: T1204.004, name: Malicious Copy and Paste}
 ---
 ```
+
+Say which way an address works. Under a heading such as "Source addresses", or described as a scanner, it is looked for
+among the clients in web server logs. Any other address is looked for among outgoing connections.
 
 1. Check the indicators: `i2d iocs cases/<name>/report.md`.
 2. Rules for the indicators are generated for you. Write rules for the behaviour, which outlasts them.
@@ -188,8 +200,8 @@ queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a tes
   report, not from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
 - **It is not your false-positive rate.** That needs your own baseline.
 - Splunk queries are converted and checked for errors, but never executed on Splunk.
-- There is no packaged baseline for proxy, module-load or PowerShell script logs, so rules for those are provisional at
-  best.
+- There is no packaged baseline for Linux, web server, proxy, module-load, PowerShell script or Security logs, so rules for
+  those are provisional at best.
 - The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
   live services.
 - Only Windows/Sysmon rules get field mappings. Correlation rules are not supported.

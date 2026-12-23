@@ -4,6 +4,7 @@ A case is a directory:
 
     report.md              the intel, with YAML front matter
     decisions.yml          optional: analyst verdicts on indicators sent to review
+    sightings.csv          optional: what other publishers say about the same indicators
     rules/<name>.yml       behaviour rules, written by a person or an agent
     rules/<name>.tests.yml their evidence quotes and test events
 """
@@ -67,6 +68,8 @@ def validate_indicators(
 ) -> list[Indicator]:
     found = extract(source)
     decisions = _load_decisions(case, found) if case else {}
+    if case and (case / "sightings.csv").exists():
+        sources = [*sources, corroborate.FeedFile(case / "sightings.csv")]
     return indicators.validate(found, source, policy, as_of, sources, decisions, baseline)
 
 
@@ -98,7 +101,10 @@ def run_case(
     source = report.load(case / "report.md")
     claims = report.validate(source, as_of)
     engines = ["pySigma native matcher", "SQLite"] + ([f"Elasticsearch {elastic.version}"] if elastic else [])
-    if any(f.status is Status.FAIL and f.check in ("metadata", "id", "dates", "tlp", "reliability") for f in claims):
+    if any(
+        f.status is Status.FAIL and f.check in ("metadata", "id", "dates", "tlp", "reliability", "platform")
+        for f in claims
+    ):
         # Age, grading and sharing limits all derive from these; nothing downstream would be sound.
         return CaseResult(source, as_of, claims, [], [], engines)
 

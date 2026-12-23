@@ -1,0 +1,22 @@
+evidence:
+  - 'they open port 3389 with netsh, in a firewall rule named RDP-3389'
+positives:
+  - name: rule from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\netsh.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'netsh advfirewall firewall add rule name=RDP-3389 dir=in action=allow protocol=TCP localport=3389'
+negatives:
+  - name: Dropbox adds its rule
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\netsh.exe'
+      ParentImage: 'C:\Program Files (x86)\Dropbox\Client_186.4.6207\Dropbox.exe'
+      CommandLine: 'C:\Windows\system32\netsh.exe advfirewall firewall add rule name=Dropbox dir=in action=allow "program=C:\Program Files (x86)\Dropbox\Client\Dropbox.exe" enable=yes profile=Any protocol=tcp localport=17500-17510'
+  - name: the name in another program
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\findstr.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'findstr RDP-3389 firewall.log'

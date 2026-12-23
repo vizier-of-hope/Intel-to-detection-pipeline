@@ -24,7 +24,8 @@ _REFANG = [
 ]
 
 _CONTEXTS = [
-    ("reference", re.compile(r"^(references?|sources?|further reading|credits?|authors?|see also|links)\b", re.I)),
+    ("reference", re.compile(r"^(references?|sources?(?! (?:ip )?addresses\b)|further reading|credits?|authors?"
+                             r"|see also|links)\b", re.I)),
     ("benign", re.compile(r"\b(benign|legitimate|false positives?|allow-?list|not malicious|victims?)\b", re.I)),
     ("indicator", re.compile(r"\b(indicators?|iocs?|c2|c&c|command and control|malicious|hash(es)?|infrastructure"
                              r"|sha-?\d+|md5|domains?|urls?|ip addresses|traffic|payloads?|samples?)\b", re.I)),

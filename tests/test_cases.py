@@ -11,6 +11,10 @@ CASES = sorted(p.parent for p in CASE.parent.glob("*/report.md"))
 
 # What each report mentions that must not be blocked without a person's decision, or at all.
 NOT_ACCEPTED = {
+    "2026-10-php2shell-potassium": set(),
+    "2026-12-artex-agents": {  # Unit 42 advises against blocking these
+        "31.40.205.155", "173.254.220.78", "103.100.158.103", "152.233.51.12",
+    },
     "2026-12-clickfix-nodejs": {"threathunter.ai"},
     "2026-12-iso-valleyrat": {
         "a150614db8802e3700db945c42f7e9c2fb03cfdcbea7854b0b072a2e35a11b77",  # a legitimate signed program
@@ -20,6 +24,10 @@ NOT_ACCEPTED = {
     "2026-12-jscript-screenconnect": set(),
     "2026-12-mirth-cve-2026-128050": {"mirth.properties", "deploy.sh"},
     "2026-12-mssql-writepage": set(),
+    "2026-12-nemesiis": {
+        "asp.net", "www.supportxmr.com",  # a product name, and a legitimate mining pool
+        "179.43.175.22.nip.io", "exoticamart.oss-ap-southeast-1.aliyuncs.com",  # on shared services
+    },
     "2026-12-remus-issue-replies": set(),
     "2026-12-teams-mister-shell": {
         "https://nodejs.org/dist/v18.19.0/node-v18.19.0-win-x64.zip", "node-v18.19.0-win-x64.zip",
@@ -40,6 +48,14 @@ def test_case_indicators(case):
     found = pipeline.validate_indicators(source, pipeline.load_policy(), AS_OF, [], None, case)
     assert {i.value for i in found if i.verdict is not Verdict.ACCEPTED} == NOT_ACCEPTED[case.name]
     assert any(i.verdict is Verdict.ACCEPTED for i in found)
+
+
+def test_other_publishers_confirm_nemesiis_indicators():
+    case = CASE.parent / "2026-12-nemesiis"
+    found = pipeline.validate_indicators(report.load(case / "report.md"), pipeline.load_policy(), AS_OF, [], None, case)
+    state = {i.value: i.corroboration for i in found}
+    assert state["45.39.198.18"] == "corroborated"
+    assert state["212.83.162.37"] == "single-source"
 
 
 def test_rule_ids_are_unique_across_cases():

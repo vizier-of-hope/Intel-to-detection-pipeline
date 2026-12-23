@@ -37,8 +37,9 @@ def escape(value: str) -> str:
     return re.sub(r"\\+(?=[*?\\]|$)", lambda m: m[0] * 2, value).replace("*", r"\*").replace("?", r"\?")
 
 
-def _host_event(baseline: Baseline, category: str, field: str) -> dict | None:
-    return next((e for _, e in baseline.events(category) if e.get(field) not in (None, "", "-")), None)
+def _host_event(baseline: Baseline | None, category: str, field: str) -> dict | None:
+    events = baseline.events(category) if baseline else []
+    return next((e for _, e in events if e.get(field) not in (None, "", "-")), None)
 
 
 def _case(name: str, origin: str, event: dict) -> dict:
@@ -74,50 +75,63 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
             rule["expires"] = expires.isoformat()
         out.append((stem, yaml.safe_dump(rule, sort_keys=False, allow_unicode=True, width=110), tests))
 
-    windows = {"product": "windows"}
+    platform = {"product": report.platform}
+    windows = report.platform == "windows"
+    known_good = baseline if windows else None  # the baseline is Windows telemetry
 
     if domains := [i for i in accepted if i.type == "domain"]:
         listed = [i.value.encode("idna").decode() for i in domains]
         # The rule matches subdomains anyway, so naming them next to their parent adds nothing.
         names = [n for n in listed if not any(n.endswith(f".{parent}") for parent in listed)]
-        host = _host_event(baseline, "dns_query", "QueryName") or {}
+        # Sysmon for Linux has no DNS event, so ask the resolver's or sensor's log instead.
+        logsource, name = (
+            ({"category": "dns_query", **platform}, "QueryName") if windows else ({"category": "dns"}, "query")
+        )
+        host = _host_event(known_good, "dns_query", name) or {}
         origin = "transplant" if host else "synthetic"
         tests = {
             "positives": [
-                _case(f"{label} {n}", origin, {**host, "QueryName": value})
+                _case(f"{label} {n}", origin, {**host, name: value})
                 for n in names
                 for label, value in (("lookup of", n), ("subdomain of", f"cdn.{n}"))
             ],
             "negatives": [
-                *(_case(f"different domain ending in {n}", origin, {**host, "QueryName": f"x{n}"}) for n in names),
-                *(_case(f"{n} as a subdomain", origin, {**host, "QueryName": f"{n}.example.net"}) for n in names),
+                *(_case(f"different domain ending in {n}", origin, {**host, name: f"x{n}"}) for n in names),
+                *(_case(f"{n} as a subdomain", origin, {**host, name: f"{n}.example.net"}) for n in names),
                 *([_case("unmodified host event", "observed", host)] if host else []),
             ],
         }
         detection = {
-            "selection_exact": {"QueryName": names},
-            "selection_subdomain": {"QueryName|endswith": [f".{n}" for n in names]},
+            "selection_exact": {name: names},
+            "selection_subdomain": {f"{name}|endswith": [f".{n}" for n in names]},
             "condition": "1 of selection_*",
         }
-        emit("ioc_dns_query", "DNS Query To Malicious Domain", "", domains,
-             {"category": "dns_query", **windows}, detection, tests)  # fmt: skip
+        emit("ioc_dns_query", "DNS Query To Malicious Domain", "", domains, logsource, detection, tests)
 
-    if addresses := [i for i in accepted if i.type in ("ipv4", "ipv6")]:
-        values = [i.value for i in addresses]
-        host = _host_event(baseline, "network_connection", "DestinationIp") or {}
+    addresses = [i for i in accepted if i.type in ("ipv4", "ipv6")]
+    for direction, stem, what, note, logsource, field, host in (
+        ("outbound", "ioc_network_connection", "Connection To Malicious IP Address", "",
+         {"category": "network_connection", **platform}, "DestinationIp",
+         _host_event(known_good, "network_connection", "DestinationIp") or {}),
+        ("inbound", "ioc_web_client", "Web Request From Malicious IP Address",
+         "These addresses attack from outside. Behind a proxy or load balancer, match the forwarded client address.",
+         {"category": "webserver"}, "c-ip", {}),
+    ):  # fmt: skip
+        if not (group := [i for i in addresses if direction in i.directions]):
+            continue
+        values = [i.value for i in group]
         origin = "transplant" if host else "synthetic"
+        base = host or {"cs-method": "GET", "cs-uri-stem": "/", "sc-status": 200}
         # Real addresses that a substring match would confuse with the listed ones.
         near = {n for v in values for n in (v[:-1], f"{v}1", f"1{v}") if parse_ip(n) is not None}
         tests = {
-            "positives": [_case(f"connection to {v}", origin, {**host, "DestinationIp": v}) for v in values],
+            "positives": [_case(f"{direction} {v}", origin, {**base, field: v}) for v in values],
             "negatives": [
-                *(_case(f"near miss {v}", origin, {**host, "DestinationIp": v}) for v in sorted(near - set(values))),
+                *(_case(f"near miss {v}", origin, {**base, field: v}) for v in sorted(near - set(values))),
                 *([_case("unmodified host event", "observed", host)] if host else []),
             ],
         }
-        emit("ioc_network_connection", "Connection To Malicious IP Address", "", addresses,
-             {"category": "network_connection", **windows},
-             {"selection": {"DestinationIp": values}, "condition": "selection"}, tests)  # fmt: skip
+        emit(stem, what, note, group, logsource, {"selection": {field: values}, "condition": "selection"}, tests)
 
     if urls := [i for i in accepted if i.type == "url"]:
         # Anchored on '://' so that notevil.com/x does not match evil.com/x.
@@ -137,7 +151,9 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
     by_source: dict[str, list[Indicator]] = {}
     for ind in (i for i in accepted if i.type in HASHES.values()):
         extension = ind.file_name.rpartition(".")[2].lower() if ind.file_name else None
-        if extension is None:  # nobody said what the file is: look everywhere
+        if not windows:
+            sources = ["process_creation"]
+        elif extension is None:  # nobody said what the file is: look everywhere
             sources = ["process_creation", "image_load", "create_stream_hash"]
         else:
             sources = [_HASH_SOURCE.get(extension, "create_stream_hash")]
@@ -145,8 +161,8 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
             by_source.setdefault(source, []).append(ind)
     for category, group in sorted(by_source.items()):
         field = "Hash" if category == "create_stream_hash" else "Hashes"
-        host = _host_event(baseline, category, field) or {field: _HASHES}
-        origin = "transplant" if baseline.events(category) else "synthetic"
+        found = _host_event(known_good, category, field)
+        host, origin = found or {field: _HASHES}, "transplant" if found else "synthetic"
         tokens = [f"{i.type.upper()}={i.value.upper()}" for i in group]
 
         def swap(token: str) -> dict:
@@ -163,11 +179,11 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
         note = {
             "create_stream_hash": "Sysmon only hashes these files when they are written with an alternate data "
             "stream, as browser downloads are; copies unpacked by an installer are not seen."
-        }.get(category, "")
+        }.get(category, "" if windows else "Needs Sysmon for Linux with SHA-256 hashing switched on.")
         what = {
             "process_creation": "Malicious Program Started", "image_load": "Malicious Module Loaded",
             "driver_load": "Malicious Driver Loaded", "create_stream_hash": "Malicious File Downloaded",
         }[category]  # fmt: skip
-        emit(f"ioc_{category}", what, note, group, {"category": category, **windows},
+        emit(f"ioc_{category}", what, note, group, {"category": category, **platform},
              {"selection": {f"{field}|contains": tokens}, "condition": "selection"}, tests)  # fmt: skip
     return out

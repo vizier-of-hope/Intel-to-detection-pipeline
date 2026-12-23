@@ -1,0 +1,24 @@
+title: Firewall Rule Named RDP-3389 Added With Netsh
+id: 3efd90c9-4067-5c16-a8e5-e3b01e6a58b4
+status: experimental
+description: |
+  Detects netsh.exe with the rule name RDP-3389, which attackers add to reach the server by remote
+  desktop.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.defense-impairment
+  - attack.t1686.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\netsh.exe'
+    CommandLine|contains: 'RDP-3389'
+  condition: selection
+falsepositives:
+  - Administrators who chose the same name
+level: medium

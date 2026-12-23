@@ -1,0 +1,29 @@
+evidence:
+  - 'runs as SYSTEM from C:\Windows\System32\svchost.7LMre.exe'
+  - 'are random and differ on every server'
+positives:
+  - name: name from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.7LMre.exe'
+      ParentImage: 'C:\Windows\System32\inetsrv\w3wp.exe'
+      CommandLine: 'C:\Windows\System32\svchost.7LMre.exe'
+  - name: another name from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.YvRuQ.exe'
+      ParentImage: 'C:\Windows\System32\inetsrv\w3wp.exe'
+      CommandLine: 'C:\Windows\System32\svchost.YvRuQ.exe'
+negatives:
+  - name: the real svchost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'C:\Windows\System32\svchost.exe -k AppReadiness -p -s AppReadiness'
+  - name: shorter suffix
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\svchost.bak.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'C:\Windows\System32\svchost.bak.exe'

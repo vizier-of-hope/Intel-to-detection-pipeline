@@ -1,0 +1,26 @@
+title: Potassium Bot Started From The Tmp Directory
+id: 43c37bcf-e246-53e5-8ebd-3888629efc37
+status: experimental
+description: |
+  Detects /tmp/nfs started with the argument php, as the attackers do to run the Potassium bot. The
+  name imitates the network file system.
+references:
+  - https://www.sophos.com/en-us/blog/proof-of-concept-exploit-released-for-php-vulnerabilities-109618-109619
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    Image: '/tmp/nfs'
+    CommandLine|endswith: 'nfs php'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

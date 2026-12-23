@@ -1,0 +1,28 @@
+evidence:
+  - 'Another download is saved as C:\Windows\Temp\svchost.exe'
+positives:
+  - name: path from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\svchost.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'C:\Windows\Temp\svchost.exe'
+negatives:
+  - name: the real svchost.exe
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'C:\Windows\System32\svchost.exe -k AppReadiness -p -s AppReadiness'
+  - name: the real 32-bit svchost.exe
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\SysWOW64\svchost.exe'
+      ParentImage: 'C:\Windows\SysWOW64\services.exe'
+      CommandLine: 'svchost.exe -k LocalService'
+  - name: another program in the same folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\Temp\setup.exe'
+      ParentImage: 'C:\Windows\System32\msiexec.exe'
+      CommandLine: 'C:\Windows\Temp\setup.exe'

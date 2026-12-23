@@ -214,7 +214,11 @@ def _gate_compile(result: RuleResult, rule: SigmaRule, source: str) -> None:
 def _gate_telemetry(result: RuleResult, logic: RuleLogic, category: str | None, ctx: Context) -> None:
     present = ctx.baseline.populated_fields(category)
     if not present:
-        result.add("telemetry", SKIP, f"no real {category or 'events of this log source'} logs to check fields against")
+        result.add(
+            "telemetry",
+            SKIP,
+            f"no real {category or 'logs of this type'}{' logs' if category else ''} to check fields against",
+        )
         return
     unknown = sorted(logic.fields - present - VOLATILE)
     if unknown:
@@ -300,8 +304,8 @@ def _gate_baseline(
     rules = ctx.policy["rules"]
     volume = sum(n for n, _, _ in known_good)
     if volume < rules["min_baseline_events"]:
-        what = category or "events of this log source"
-        result.add("baseline", SKIP, f"only {volume} known-good {what} events: false positives are unmeasured")
+        what = f"{category} events" if category else "events of this type"
+        result.add("baseline", SKIP, f"only {volume} known-good {what}: false positives are unmeasured")
         return
     # Many events look the same to the rule, so count distinct truth vectors.
     seen: Counter = Counter()

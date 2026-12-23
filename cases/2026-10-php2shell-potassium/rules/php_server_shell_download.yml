@@ -1,0 +1,38 @@
+title: PHP Or Apache Starts A Shell That Downloads A File
+id: 5748ff42-3f64-5c37-8cf0-5e1aa2a7a867
+status: experimental
+description: |
+  Detects a shell started by PHP or Apache whose command line fetches a file with wget. This is
+  the first step after PHP2Shell, and after many other flaws in PHP applications.
+references:
+  - https://www.sophos.com/en-us/blog/proof-of-concept-exploit-released-for-php-vulnerabilities-109618-109619
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059.004
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  parent_fpm:
+    ParentImage|contains: '/php-fpm'
+  parent_other:
+    ParentImage|endswith:
+      - '/apache2'
+      - '/httpd'
+      - '/php-cgi'
+  shell:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+    CommandLine|contains: 'wget '
+  condition: 1 of parent_* and shell
+falsepositives:
+  - PHP applications that download files through the shell
+level: high

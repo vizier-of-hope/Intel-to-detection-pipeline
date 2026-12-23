@@ -124,6 +124,18 @@ def test_mentioning_something_harmless_does_not_clear_an_indicator(judge, text):
     assert ind.verdict is Verdict.ACCEPTED, why(ind)
 
 
+def test_source_addresses_are_indicators_not_references(judge):
+    found = judge(
+        "# Source addresses\n- 45.61.137[.]16\n- 58.213.79[.]138 - should not be blocked\n# Sources\n- evil-host[.]com"
+    )
+    assert found["45.61.137.16"].verdict is Verdict.ACCEPTED
+    assert found["45.61.137.16"].directions == {"inbound"}
+    assert found["58.213.79.138"].verdict is Verdict.REVIEW
+    assert "'should not be blocked': the report advises against" in " ".join(
+        f.detail for f in found["58.213.79.138"].findings
+    )
+
+
 def test_an_indicators_own_last_seen_date_beats_the_reports(judge):
     found = judge("""# C2 servers
 - 96.62.217[.]74 (C2 panel; last seen 2026-05-20)

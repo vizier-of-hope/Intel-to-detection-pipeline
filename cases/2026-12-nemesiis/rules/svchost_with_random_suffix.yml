@@ -1,0 +1,25 @@
+title: Program Named Like Svchost With Five Extra Characters
+id: 3ad4be9a-25e1-501f-8671-af2abb6bca1a
+status: experimental
+description: |
+  Detects programs such as C:\Windows\System32\svchost.7LMre.exe. The Mallox ransomware takes such a
+  name, with five other characters on every server.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+  - attack.impact
+  - attack.t1486
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\System32\svchost.?????.exe'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

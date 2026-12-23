@@ -349,3 +349,21 @@ def test_same_condition_used_twice_is_one_fault():
     assert len(logic.atoms) == 3
     truth = logic.truth({"Image": r"C:\X.EXE", "User": "Lee"})
     assert logic.decide(truth) and not logic.decide(truth, (0, False))
+
+
+def test_hashes_reach_elasticsearch_the_way_the_query_expects_them():
+    from sigma.rule import SigmaRule
+
+    from i2d.engines import _to_ecs
+
+    sha1, sha256 = "CD" * 20, "AB" * 32
+
+    def stored(product: str) -> dict:
+        rule = SigmaRule.from_dict({
+            "title": "t", "logsource": {"category": "process_creation", "product": product},
+            "detection": {"s": {"Hashes|contains": f"SHA256={sha256}"}, "condition": "s"},
+        })  # fmt: skip
+        return _to_ecs(rule, {"Hashes": f"SHA1={sha1},SHA256={sha256}"})
+
+    assert stored("windows")["process.hash.sha256"] == sha256.lower()  # as ECS stores them
+    assert stored("linux")["Hashes"] == f"SHA1={sha1},SHA256={sha256}"  # not mapped, so not split

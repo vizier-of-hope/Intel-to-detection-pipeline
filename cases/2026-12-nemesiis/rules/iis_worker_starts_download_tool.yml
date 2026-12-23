@@ -1,0 +1,33 @@
+title: IIS Worker Process Starts A Shell Or Download Tool
+id: a04464c1-697f-5abe-9d43-088ce319c5ba
+status: experimental
+description: |
+  Detects cmd.exe, powershell.exe, curl.exe or certutil.exe started by the IIS worker process. After
+  exploiting CVE-2026-142748, attackers fetch and run their programs this way. It also covers web
+  shells and other flaws in web applications.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059.001
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\curl.exe'
+      - '\certutil.exe'
+  condition: selection
+falsepositives:
+  - Web applications that call these tools on purpose. Review them once and exclude their command lines
+level: high

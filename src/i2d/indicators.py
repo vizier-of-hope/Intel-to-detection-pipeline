@@ -28,7 +28,12 @@ _NOT_AN_IOC = re.compile(r"\b(commit|thumbprint|serial( number)?|imphash|ja3s?|j
                          r"|identifiers?)\b", re.I)  # fmt: skip
 # The author vouching for a value: attackers abuse real tools and services too.
 _VOUCHED = re.compile(r"\b(legitimate|benign(?! (?:signed|decoy))|not (?:inherently )?malicious"
-                      r"|(?:do|should) not (?:be )?block)", re.I)  # fmt: skip
+                      r"|(?:do|should) not (?:be )?block(?:ed)?)\b", re.I)  # fmt: skip
+_DO_NOT_BLOCK = re.compile(r"\bnot (?:be )?block", re.I)
+# The address attacks from outside, so it shows up as a client in server logs.
+_INBOUND = re.compile(r"\b(source (?:ip )?address(?:es)?|scanners?|attacks? from|connect(?:s|ed) from"
+                      r"|source of (?:\S+ ){0,4}(?:exploit\w*|attacks?|scans?|scanning|requests?|probing|activity))\b",
+                      re.I)  # fmt: skip
 _LAST_SEEN = re.compile(r"\b(?:last (?:seen|active|observed)|live as of)\D{0,4}(\d{4}-\d\d-\d\d)", re.I)
 
 
@@ -93,7 +98,10 @@ def _check_assertion(ind: Indicator, defangs: bool) -> None:
     vouched = next((m[0] for o in asserting if (m := _VOUCHED.search(_near(ind, o)))), None)
     if vouched or (is_hash and contexts == {"benign"}):
         reason = f"described as '{vouched}'" if vouched else f"listed under '{asserting[0].section}'"
-        ind.add("assertion", WARN, f"{reason}: abused by the attacker, but not theirs ({where})")
+        meaning = "the report advises against blocking it"
+        if not (vouched and _DO_NOT_BLOCK.search(vouched)):
+            meaning = "abused by the attacker, but not theirs"
+        ind.add("assertion", WARN, f"{reason}: {meaning} ({where})")
         return
     if is_hash:
         labelled = _HASH_WORDS.search(text)
@@ -117,6 +125,16 @@ def _check_assertion(ind: Indicator, defangs: bool) -> None:
         ind.add("assertion", FAIL, f"mentioned in prose and left clickable, unlike this report's indicators ({where})")
     else:
         ind.add("assertion", WARN, f"mentioned in prose; the report defangs nothing ({where})")
+
+
+def _directions(ind: Indicator) -> set[str]:
+    """Which way traffic with this address flows. A rule that looks the wrong way never fires."""
+    if ind.type not in ("ipv4", "ipv6"):
+        return {"outbound"}
+    return {
+        "inbound" if _INBOUND.search(o.section) or _INBOUND.search(_near(ind, o)) else "outbound"
+        for o in ind.occurrences
+    }
 
 
 def _check_warninglists(ind: Indicator, policy: dict) -> None:
@@ -226,6 +244,7 @@ def validate(
     defangs = any(o.defanged for i in indicators for o in i.occurrences)
     for ind in indicators:
         ind.findings.clear()
+        ind.directions = _directions(ind)
         _check_form(ind)
         _check_assertion(ind, defangs)
         if ind.findings[0].status is not FAIL:

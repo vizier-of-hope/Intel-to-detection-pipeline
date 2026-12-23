@@ -230,7 +230,8 @@ def _to_ecs(rule: SigmaRule, event: dict) -> dict:
     for name, value in event.items():
         if value in ("", None):
             continue
-        if name in ("Hashes", "Hash"):  # ECS has one field per algorithm
+        # ECS has one field per algorithm, but only mapped log sources are converted to it.
+        if name in ("Hashes", "Hash") and name not in convert_items(name, str(value).split(",")[0]):
             for token in str(value).split(","):
                 document |= convert_items(name, token)
         else:

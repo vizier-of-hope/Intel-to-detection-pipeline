@@ -1,0 +1,25 @@
+evidence:
+  - 'written to /tmp/nfs and executed as `./nfs php`'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: '/tmp/nfs'
+      ParentImage: '/usr/bin/dash'
+      CommandLine: './nfs php'
+      User: 'www-data'
+negatives:
+  - name: another program in /tmp
+    origin: synthetic
+    event:
+      Image: '/tmp/build'
+      ParentImage: '/usr/bin/bash'
+      CommandLine: './build nfs php'
+      User: 'www-data'
+  - name: same file, other argument
+    origin: synthetic
+    event:
+      Image: '/tmp/nfs'
+      ParentImage: '/usr/bin/bash'
+      CommandLine: './nfs --help'
+      User: 'www-data'

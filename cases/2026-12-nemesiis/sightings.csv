@@ -1,0 +1,24 @@
+indicator,source,reference,verdict,detail
+0c1abd84493b0f6b8599c643fdfa448c3f48b50035f2df16e09f4d1f803e39b7,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+http://38.33.137.165:30858/Wmdrb,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+http://149.104.111.71/x,HarfangLab,https://github.com/HarfangLab/iocs/tree/main/TRR261201,malicious,lists it
+http://149.104.111.71/x,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+http://45.86.68.64/1.ps1,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+https://filebin.net/nemesiis2026,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+https://neme.excellentboy.xyz/nemesiis.exe,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+179.43.175.22.nip.io,HarfangLab,https://github.com/HarfangLab/iocs/tree/main/TRR261201,malicious,lists it
+179.43.175.22.nip.io,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+c05.45-39-198-18.sslip.io,HarfangLab,https://github.com/HarfangLab/iocs/tree/main/TRR261201,malicious,lists it
+38.33.137.165,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+149.104.111.71,HarfangLab,https://github.com/HarfangLab/iocs/tree/main/TRR261201,malicious,lists a URL on it
+149.104.111.71,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+45.86.68.64,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+130.94.109.54,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+149.104.83.63,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+154.66.106.155,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+130.12.182.25,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+179.43.175.22,HarfangLab,https://github.com/HarfangLab/iocs/tree/main/TRR261201,malicious,lists a URL on it
+179.43.175.22,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists a URL on it
+91.92.43.233,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it
+45.39.198.18,HarfangLab,https://github.com/HarfangLab/iocs/tree/main/TRR261201,malicious,lists a URL on it
+45.39.198.18,Sophos,https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv,malicious,lists it

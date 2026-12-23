@@ -81,3 +81,47 @@ def test_ids_are_stable(make_report, baseline, built):
     again = {stem: yaml.safe_load(rule)["id"] for stem, rule, _ in generate.build(found, report, baseline)}
     assert again == {stem: rule["id"] for stem, (rule, _) in built.items()}
     assert len(set(again.values())) == len(again)
+
+
+def _built(make_report, baseline, body, **meta):
+    report = make_report(body, **meta)
+    found = extract(report)
+    indicators.validate(found, report, pipeline.load_policy(), AS_OF, [], None, baseline)
+    context = gates.Context(report, found, baseline, pipeline.load_policy())
+    built = generate.build(found, report, baseline)
+    return {
+        stem: (yaml.safe_load(rule), gates.check(rule, tests, "r.yml", "indicator", context))
+        for stem, rule, tests in built
+    }
+
+
+def test_attackers_addresses_are_looked_for_where_they_appear(make_report, baseline):
+    body = """# Malicious IP addresses
+- 185.93.89[.]43 - payload server
+- 45.61.137[.]16 - source of exploit attempts
+
+# Source addresses
+- 58.213.79[.]138
+- 185.93.89[.]43"""
+    rules = _built(make_report, baseline, body)
+    assert set(rules) == {"ioc_network_connection", "ioc_web_client"}
+    assert rules["ioc_network_connection"][0]["detection"]["selection"] == {"DestinationIp": ["185.93.89.43"]}
+    client = rules["ioc_web_client"][0]
+    assert client["logsource"] == {"category": "webserver"}
+    assert client["detection"]["selection"] == {"c-ip": ["185.93.89.43", "45.61.137.16", "58.213.79.138"]}
+    assert rules["ioc_web_client"][1].outcome is Outcome.PROVISIONAL  # there is no web server baseline
+
+
+def test_linux_attacks_get_linux_rules(make_report, baseline):
+    body = f"""# Indicators
+- evil-host[.]com
+- 185.93.89[.]43
+- {"0c5486f1" * 8} - bot"""
+    rules = _built(make_report, baseline, body, platform="linux")
+    assert {stem: r["logsource"] for stem, (r, _) in rules.items()} == {
+        "ioc_dns_query": {"category": "dns"},
+        "ioc_network_connection": {"category": "network_connection", "product": "linux"},
+        "ioc_process_creation": {"category": "process_creation", "product": "linux"},
+    }
+    # Windows logs say nothing about Linux, so nothing here may count as measured.
+    assert {result.outcome for _, result in rules.values()} == {Outcome.PROVISIONAL}

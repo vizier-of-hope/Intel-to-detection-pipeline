@@ -1,0 +1,27 @@
+title: Svchost Started From Outside The System Directories
+id: fdcce7e2-d5b3-5c94-8076-e09ba543c407
+status: experimental
+description: |
+  Detects a program named svchost.exe that runs from anywhere but System32 or SysWOW64. One group
+  saves its download as C:\Windows\Temp\svchost.exe.
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\svchost.exe'
+  filter_system:
+    Image|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+  condition: selection and not filter_system
+falsepositives:
+  - 'Windows installed on another drive than C:'
+level: high

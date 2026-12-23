@@ -1,0 +1,22 @@
+title: Web Request From A PHP2Shell Scanner
+id: 421210be-0fbb-58f6-b7e8-888aac2d1f41
+status: experimental
+description: |
+  Detects the scanner that names itself php2shell-scan. It only looks for vulnerable servers, and your
+  own security team may be using it.
+references:
+  - https://www.sophos.com/en-us/blog/proof-of-concept-exploit-released-for-php-vulnerabilities-109618-109619
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.reconnaissance
+  - attack.t1595.002
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|contains: 'php2shell-scan'
+  condition: selection
+falsepositives:
+  - Your own vulnerability scans
+level: low

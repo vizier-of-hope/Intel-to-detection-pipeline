@@ -1,0 +1,27 @@
+title: Local Account Created With A Name Used After NemesIIS Attacks
+id: f90c4786-92e0-5624-9d28-aa6caa55154c
+status: experimental
+description: |
+  Detects new accounts named svc_iis plus six characters, svc32 or system32. Needs the Security log
+  with account management auditing (event ID 4720).
+references:
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+    TargetUserName:
+      - 'svc_iis??????'
+      - 'svc32'
+      - 'system32'
+  condition: selection
+falsepositives:
+  - Service accounts that follow the same naming scheme
+level: high

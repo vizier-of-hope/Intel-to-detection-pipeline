@@ -58,6 +58,8 @@ class Indicator:
     value: str
     occurrences: list[Occurrence] = field(default_factory=list)
     file_name: str | None = None  # hashes only: the file the report ties it to
+    # Addresses only: victims connect to it (outbound), it connects to victims (inbound), or both.
+    directions: set[str] = field(default_factory=lambda: {"outbound"})
     findings: list[Finding] = field(default_factory=list)
     verdict: Verdict = Verdict.REVIEW
     corroboration: str = "single-source"  # single-source | corroborated | disputed

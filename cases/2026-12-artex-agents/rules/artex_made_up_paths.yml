@@ -1,0 +1,25 @@
+title: Web Request For A Made-Up Name Used By ARTEX Agents
+id: 7cd810a4-ecdd-571d-aa25-15a1724db119
+status: experimental
+description: |
+  Detects requests for names that ARTEX agents make up to see how a server answers when something
+  does not exist. The same names were seen at several organisations.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '/zzzrandom12345'
+      - '/nonexistent-i3185'
+      - '/zz-no-such-key-1a2b3c'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

@@ -1,0 +1,40 @@
+evidence:
+  - 'The same names turned up at several organisations'
+  - '/zzzrandom12345, nonexistent-i3185 and zz-no-such-key-1a2b3c.html'
+positives:
+  - name: made-up page
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/zzzrandom12345'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  - name: made-up storage object
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/files/nonexistent-i3185'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  - name: made-up storage file
+    origin: reconstructed
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/files/zz-no-such-key-1a2b3c.html'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+negatives:
+  - name: ordinary missing page
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/old/index.html'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+  - name: another random name
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/random12345'
+      sc-status: 404
+      cs-user-agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
