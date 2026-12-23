@@ -1,0 +1,29 @@
+title: GitHub Workflow Run On A Branch Named Like The HashiCorp Probes
+id: 36d53fcb-9cdc-53a7-9839-3d806f4a1108
+status: experimental
+description: |
+  Detects workflow runs on branches named like those of the attacker. The attacker can choose any name,
+  and your own teams may use the word probe, so check who pushed the branch.
+references:
+  - https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1677
+  - attack.credential-access
+  - attack.t1552
+logsource:
+  product: github
+  service: audit
+detection:
+  selection:
+    action: 'workflows.created_workflow_run'
+    head_branch|startswith:
+      - 'probe-'
+      - 'ci/envprobe-'
+      - 'ci/awsex-'
+  condition: selection
+falsepositives:
+  - Own branches about health probes or similar
+level: medium

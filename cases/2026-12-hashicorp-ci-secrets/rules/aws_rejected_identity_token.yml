@@ -1,0 +1,29 @@
+title: AWS Rejects An Identity Token From A Build System
+id: 1058852b-70c0-5bf4-a268-a8e2a49fef64
+status: experimental
+description: |
+  Detects attempts to take on an AWS role with an identity token that AWS does not accept. The attacker
+  tried several roles this way. A wrongly configured workflow looks the same.
+references:
+  - https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.credential-access
+  - attack.t1528
+  - attack.initial-access
+  - attack.stealth
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1078.004
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventName: 'AssumeRoleWithWebIdentity'
+    errorCode|startswith: 'InvalidIdentityToken'
+  condition: selection
+falsepositives:
+  - A workflow that is set up wrongly
+level: medium

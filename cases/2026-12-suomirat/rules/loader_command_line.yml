@@ -1,0 +1,28 @@
+title: Suomirat Loaded By Its Host Program
+id: 84ec31e0-549f-5ab4-bde5-f6f7b48b3112
+status: experimental
+description: |
+  Detects the command line that loads Suomirat, whatever the host program is called.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.stealth
+  - attack.t1218
+  - attack.t1574.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: ' -q '
+  module:
+    CommandLine|contains:
+      - 'vclx370.'
+      - 'vclimg370.'
+  condition: selection and module
+falsepositives:
+  - Unknown
+level: high

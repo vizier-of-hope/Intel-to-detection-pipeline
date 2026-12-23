@@ -1,0 +1,14 @@
+evidence:
+  - 'A scheduled task named MicrosoftEdge_dcntel in the task folder UPnp'
+positives:
+  - name: task from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      TargetFilename: 'C:\Windows\System32\Tasks\UPnp\MicrosoftEdge_dcntel'
+negatives:
+  - name: a real task file
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\system32\svchost.exe'
+      TargetFilename: 'C:\Windows\System32\Tasks\AVG'

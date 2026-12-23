@@ -1,0 +1,53 @@
+evidence:
+  - 'It adds its own paths and processes to the exclusions of Microsoft Defender'
+positives:
+  - name: exclusion of iis.exe
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\iis.exe'
+      Details: 'DWORD (0x00000000)'
+  - name: exclusion of iisadmin.exe
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\iisadmin.exe'
+      Details: 'DWORD (0x00000000)'
+  - name: exclusion of sihosts.exe
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\sihosts.exe'
+      Details: 'DWORD (0x00000000)'
+negatives:
+  - name: exclusion of a database
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.6-0\MsMpEng.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Processes\sqlservr.exe'
+      Details: 'DWORD (0x00000000)'
+  - name: iis.exe elsewhere in the registry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\explorer.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\iis.exe'
+      Details: 'C:\Tools\iis.exe'
+  - name: iisadmin.exe elsewhere in the registry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\explorer.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\iisadmin.exe'
+      Details: 'C:\Tools\iisadmin.exe'
+  - name: sihosts.exe elsewhere in the registry
+    origin: synthetic
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Windows\explorer.exe'
+      TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\sihosts.exe'
+      Details: 'C:\Tools\sihosts.exe'

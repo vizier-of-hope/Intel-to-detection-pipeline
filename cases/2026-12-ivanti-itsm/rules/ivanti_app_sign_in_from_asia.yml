@@ -1,0 +1,33 @@
+title: Ivanti Application Signs In From A Region Used By The Attacker
+id: d79d2ce5-1cf6-5cfb-ba27-7cda745d2b1a
+status: experimental
+description: |
+  Detects sign-ins to Entra ID by an application of Ivanti from the four places Ivanti names.
+  Change the name if your organisation called the application something else.
+  Expects the fields of the table AADServicePrincipalSignInLogs.
+references:
+  - https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.stealth
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1078.004
+  - attack.t1199
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    ServicePrincipalName|contains: 'Ivanti'
+    Location:
+      - 'HK'
+      - 'CN'
+      - 'SG'
+      - 'KR'
+  condition: selection
+falsepositives:
+  - Own servers with an Ivanti product in these places
+level: high

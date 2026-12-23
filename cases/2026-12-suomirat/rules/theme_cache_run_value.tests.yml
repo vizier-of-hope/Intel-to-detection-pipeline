@@ -1,0 +1,18 @@
+evidence:
+  - 'it can use a Run value named ThemeCache'
+positives:
+  - name: value from the report
+    origin: reconstructed
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclreg.exe'
+      TargetObject: 'HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\ThemeCache'
+      Details: '"C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclreg.exe" -q "C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclx370.dat"'
+negatives:
+  - name: a real Run value
+    origin: observed # packaged baseline
+    event:
+      EventType: 'SetValue'
+      Image: 'C:\Users\user\AppData\Local\Temp\D7C881~1\target.exe'
+      TargetObject: 'HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run\GoogleDriveFS'
+      Details: 'C:\Program Files\Google\Drive File Stream\54.0.3.0\GoogleDriveFS.exe --startup_mode'

@@ -1,0 +1,28 @@
+evidence:
+  - 'A POST request with a path such as /EWS/(X(A))/ followed by injected code'
+positives:
+  - name: request from the report
+    origin: reconstructed
+    event:
+      cs-method: 'POST'
+      cs-uri-stem: '/EWS/(X(A))/",1)'
+      sc-status: 200
+negatives:
+  - name: ASP.NET without cookies
+    origin: synthetic
+    event:
+      cs-method: 'POST'
+      cs-uri-stem: '/shop/(X(1)S(0abc1defg2hijk3lmno4pqrs))/cart.aspx'
+      sc-status: 200
+  - name: someone opens such an address
+    origin: synthetic
+    event:
+      cs-method: 'GET'
+      cs-uri-stem: '/(X(A))/'
+      sc-status: 404
+  - name: an ordinary form
+    origin: synthetic
+    event:
+      cs-method: 'POST'
+      cs-uri-stem: '/login.aspx'
+      sc-status: 302

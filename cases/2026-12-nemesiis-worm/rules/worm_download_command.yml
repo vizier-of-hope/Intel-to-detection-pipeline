@@ -1,0 +1,26 @@
+title: Command Line That Downloads The NemesIIS Worm
+id: e04cb4c6-be81-50b1-87b1-0be7ac5fea53
+status: experimental
+description: |
+  Detects the download paths of loader and worm in a command line, whichever server they come from.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1105
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - '/sys/iis.exe'
+      - '/sys/sihosts.exe'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

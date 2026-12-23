@@ -1,0 +1,25 @@
+title: Web Request With A Cookieless Path As Used Against NemesIIS
+id: d01d8b3a-8a8d-53e4-b72d-c1aa8cb72707
+status: experimental
+description: |
+  Detects POST requests with /(X( in the path. ASP.NET itself adds /(X(1)S(...))/ to addresses when it
+  works without cookies, so those are left out. An attacker can imitate them.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: 'POST'
+    cs-uri-stem|contains: '/(X('
+  filter_own:
+    cs-uri-stem|contains: '/(X(1)'
+  condition: selection and not filter_own
+falsepositives:
+  - Web applications that build such addresses themselves
+level: medium

@@ -1,0 +1,24 @@
+title: Files Of The DeviceSync Tool Written
+id: 5f24687c-faee-554a-9220-52c85d7a4fbe
+status: experimental
+description: |
+  Detects files in the folder of the remote access tool, and the package it is unpacked from.
+references:
+  - https://asec.ahnlab.com/en/96827/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_folder:
+    TargetFilename|contains: '\DeviceSync\b2\'
+  selection_package:
+    TargetFilename|endswith: '\dsv2_py39_agent.7z'
+  condition: 1 of selection_*
+falsepositives:
+  - Unlikely
+level: high

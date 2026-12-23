@@ -1,0 +1,14 @@
+evidence:
+  - 'saves what it sees in the file thumbcache_idx.db in the folder Explorer\b0'
+positives:
+  - name: file from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files\nodejs\node.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Local\Microsoft\Windows\Explorer\b0\thumbcache_idx.db'
+negatives:
+  - name: the real thumbnail cache
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Local\Microsoft\Windows\Explorer\thumbcache_idx.db'

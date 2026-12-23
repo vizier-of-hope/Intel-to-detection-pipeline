@@ -34,6 +34,8 @@ _DO_NOT_BLOCK = re.compile(r"\bnot (?:be )?block", re.I)
 _INBOUND = re.compile(r"\b(source (?:ip )?address(?:es)?|scanners?|attacks? from|connect(?:s|ed) from"
                       r"|source of (?:\S+ ){0,4}(?:exploit\w*|attacks?|scans?|scanning|requests?|probing|activity))\b",
                       re.I)  # fmt: skip
+# The address signs in to a cloud account, so it shows up in the sign-in log.
+_SIGN_IN = re.compile(r"\b(?:sign|log)-?ins? (?:ip )?address(?:es)?\b", re.I)
 _LAST_SEEN = re.compile(r"\b(?:last (?:seen|active|observed)|live as of)\D{0,4}(\d{4}-\d\d-\d\d)", re.I)
 
 
@@ -132,7 +134,11 @@ def _directions(ind: Indicator) -> set[str]:
     if ind.type not in ("ipv4", "ipv6"):
         return {"outbound"}
     return {
-        "inbound" if _INBOUND.search(o.section) or _INBOUND.search(_near(ind, o)) else "outbound"
+        "sign-in"
+        if _SIGN_IN.search(o.section)
+        else "inbound"
+        if _INBOUND.search(o.section) or _INBOUND.search(_near(ind, o))
+        else "outbound"
         for o in ind.occurrences
     }
 

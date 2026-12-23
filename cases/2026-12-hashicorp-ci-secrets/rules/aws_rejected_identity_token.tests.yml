@@ -1,0 +1,23 @@
+evidence:
+  - 'AWS rejected the attempts in one repository with the error InvalidIdentityToken'
+positives:
+  - name: rejected token
+    origin: reconstructed
+    event:
+      eventName: 'AssumeRoleWithWebIdentity'
+      errorCode: 'InvalidIdentityTokenException'
+negatives:
+  - name: accepted token
+    origin: synthetic
+    event:
+      eventName: 'AssumeRoleWithWebIdentity'
+  - name: rejected because of missing rights
+    origin: synthetic
+    event:
+      eventName: 'AssumeRoleWithWebIdentity'
+      errorCode: 'AccessDenied'
+  - name: the same error of another call
+    origin: synthetic
+    event:
+      eventName: 'GetCallerIdentity'
+      errorCode: 'InvalidIdentityTokenException'

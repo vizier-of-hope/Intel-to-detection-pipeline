@@ -12,6 +12,7 @@ CASES = sorted(p.parent for p in CASE.parent.glob("*/report.md"))
 # What each report mentions that must not be blocked without a person's decision, or at all.
 NOT_ACCEPTED = {
     "2026-10-php2shell-potassium": set(),
+    "2026-11-softwareok-devicesync": {"py_client_dsv2.py"},
     "2026-12-ahk-specterpoll": {
         "168.119.5.122",  # not seen for over 90 days
         "1a7be566e022c46f6601306ce696ecc5e66692268d2f041820a12899b4ef7503",  # AutoHotkey itself
@@ -35,6 +36,7 @@ NOT_ACCEPTED = {
         "1f5909d4419c75892bcac6285c76e14342d5f97b3c4ab00fe02ca4a8ac897105",  # legitimate programs
         "33a5f646d871624b12833b34a92631788400ba42588abc4835f7f96a705a7089",
     },
+    "2026-12-hashicorp-ci-secrets": {"32.197.127.15"},  # on Amazon's cloud
     "2026-12-iis2bleed": {"asp.net"},
     "2026-12-israel-tax-rmm": {"israel_tax_authority.zip", "document.zip"},
     "2026-12-iso-valleyrat": {
@@ -42,6 +44,7 @@ NOT_ACCEPTED = {
         "polygon-bor-rpc.publicnode.com", "polygon.gateway.tenderly.co", "polygon.api.onfinality.io",
         "cloudflare-dns.com", "dns.google", "doh.pub", "dns.alidns.com",
     },
+    "2026-12-ivanti-itsm": {"20.190.144.170", "40.126.35.153"},  # Microsoft's own sign-in servers
     "2026-12-jsceal": set(),
     "2026-12-jscript-screenconnect": set(),
     "2026-12-mirth-cve-2026-128050": {"mirth.properties", "deploy.sh"},
@@ -50,12 +53,15 @@ NOT_ACCEPTED = {
         "asp.net", "www.supportxmr.com",  # a product name, and a legitimate mining pool
         "179.43.175.22.nip.io", "exoticamart.oss-ap-southeast-1.aliyuncs.com",  # on shared services
     },
+    "2026-12-nemesiis-worm": {"asp.net"},
     "2026-12-olympic-rat": set(),
     "2026-12-pendlock": {"13.250.45.121"},  # an address of Amazon's cloud
+    "2026-12-pymilvus": set(),
     "2026-12-redis-ci-secrets": set(),
     "2026-12-remus-issue-replies": set(),
     "2026-12-rust-llm-stealer": {"api.groq.com", "api.telegram.org"},
     "2026-12-spectral-llm-agent": {"api.groq.com"},
+    "2026-12-suomirat": set(),
     "2026-12-teams-mister-shell": {
         "https://nodejs.org/dist/v18.19.0/node-v18.19.0-win-x64.zip", "node-v18.19.0-win-x64.zip",
         "fpsrc-namezone.centralus.cloudapp.azure.com", "172.169.234.136",  # shared hosting

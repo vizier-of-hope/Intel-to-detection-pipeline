@@ -1,0 +1,21 @@
+title: Web Request With The User Agent Of The NemesIIS Worm
+id: 7b035a01-3aa5-5793-88b2-dda10278fdd3
+status: experimental
+description: |
+  Detects the user agent with which the worm reports infected servers.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-useragent|startswith: 'autohunt/'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

@@ -43,8 +43,8 @@ _BARE_URL = re.compile(rf"(?<![\w@/\\.-])({_HOST}|{_BARE_IP})(?::\d+)?/[^\s<>\"'
 # A path component is not a host, but \\host\share and scheme://host are.
 _DOMAIN = re.compile(rf"(?:(?<![\w@/\\.%-])|(?<=//)|(?<=\\\\))({_HOST})(?![\w(])")
 _HASH_LABEL = re.compile(r"\b(md5|sha-?1|sha-?256)\b", re.I)
-_FILE = re.compile(r"\b(?!node\.js)[^\s\\/:*?\"<>|(),]+\.(?:exe|dll|sys|scr|com|cpl|ocx|msi|msp|js|jse|vbs|vbe"
-                   r"|wsf|hta|ps1|psm1|bat|cmd|zip|rar|7z|iso|img|vhdx?|cab|tar|gz|lnk|chm|one|docx?|docm|xlsx?|xlsm|pdf|html?|jar|py|elf|so|bin|dat|sh"
+_FILE = re.compile(r"\b(?!node\.js)[^\s\\/:*?\"<>|(),]+\.(?:exe|dll|sys|scr|com|cpl|ocx|bpl|msi|msp|js|jse|vbs|vbe"
+                   r"|wsf|hta|ps1|psm1|bat|cmd|zip|rar|7z|iso|img|vhdx?|cab|tar\.gz|tar|gz|whl|ya?ml|lnk|chm|one|docx?|docm|xlsx?|xlsm|pdf|html?|jar|py|elf|so|bin|dat|sh"
                    r"|pak|tmp)\b", re.I)  # fmt: skip
 _FILE_LINE = re.compile(r"\bfile\s?(name|location|path)\b", re.I)
 _VERSION = re.compile(r"(?:\bversions?|\bver\.?|\bbuild|\bv|\w/)\s*$", re.I)

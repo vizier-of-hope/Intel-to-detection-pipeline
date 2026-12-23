@@ -1,0 +1,25 @@
+title: Log File In Which Suomirat Records Node.js Activity
+id: d82bcc83-45c6-58d0-b0d4-732cf0d75537
+status: experimental
+description: |
+  Detects the file with what Suomirat has seen of other malware. The real thumbcache_idx.db is one folder
+  higher.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1074.001
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: '\Explorer\b0\thumbcache_idx.db'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

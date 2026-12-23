@@ -1,0 +1,34 @@
+evidence:
+  - 'It runs vclreg.exe -q vclx370.bpl, which loads the malware'
+positives:
+  - name: first name
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclreg.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'vclreg.exe -q vclx370.bpl'
+  - name: second name
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclreg.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'vclreg.exe -q vclimg370.bpl'
+negatives:
+  - name: another program with that switch
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\ProgramData\Package Cache\{6156e18b-c7ce-48c3-bc6d-d09fade03fd3}\Avira.OE.Setup.Bundle.exe'
+      ParentImage: 'C:\ProgramData\Package Cache\{6156e18b-c7ce-48c3-bc6d-d09fade03fd3}\Avira.OE.Setup.Bundle.exe'
+      CommandLine: '"C:\ProgramData\Package Cache\{6156e18b-c7ce-48c3-bc6d-d09fade03fd3}\Avira.OE.Setup.Bundle.exe" -q -burn.elevated BurnPipe.{42524156-00B1-4FA3-B931-2CBAD494AE34} {29397D97-E392-4A1B-8542-8C6E713C85E8} 10716'
+  - name: a Delphi developer lists the library
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd /c dir C:\Dev\Bpl\vclx370.bpl'
+  - name: a Delphi developer lists another
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd /c dir C:\Dev\Bpl\vclimg370.bpl'

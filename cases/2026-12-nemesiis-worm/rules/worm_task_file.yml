@@ -1,0 +1,30 @@
+title: Scheduled Task Of The NemesIIS Worm Created
+id: 3e46c384-e0d9-5dc1-b82b-629b79114472
+status: experimental
+description: |
+  Detects the task files WinDefUpd and WinDefUpdBoot. The names imitate Windows Defender.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.execution
+  - attack.t1053.005
+  - attack.stealth
+  - attack.t1036.004
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: '\Tasks\'
+  name:
+    TargetFilename|endswith:
+      - '\WinDefUpd'
+      - '\WinDefUpdBoot'
+  condition: selection and name
+falsepositives:
+  - Unknown
+level: high

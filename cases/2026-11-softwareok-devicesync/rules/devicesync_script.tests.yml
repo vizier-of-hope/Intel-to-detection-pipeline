@@ -1,0 +1,16 @@
+evidence:
+  - 'starts pythonw.exe with the script py_client_dsv2.py'
+positives:
+  - name: command from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\Microsoft\DeviceSync\b2\py39\pythonw.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: '"C:\ProgramData\Microsoft\DeviceSync\b2\py39\pythonw.exe" "C:\ProgramData\Microsoft\DeviceSync\b2\py39\agent\py_client_dsv2.py"'
+negatives:
+  - name: a real Python script
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Program Files (x86)\Python312-32\python.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: '"C:\Program Files (x86)\Python312-32\python.exe"  -I c:\Users\User\.vscode\extensions\ms-python.python-2023.20.0\pythonFiles\get_output_via_markers.py c:\Users\User\.vscode\extensions\ms-python.python-2023.20.0\pythonFiles\interpreterInfo.py'

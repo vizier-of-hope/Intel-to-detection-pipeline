@@ -1,0 +1,27 @@
+title: Q-Dir Or DesktopOK Starts A Program From The Public Folder
+id: 2c89cea9-c2f3-5baf-b0db-dee04327d678
+status: experimental
+description: |
+  Detects Q-Dir or DesktopOK starting a program in C:\Users\Public. The tampered installers do this with
+  the real program.
+references:
+  - https://asec.ahnlab.com/en/96827/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|startswith: 'C:\Users\Public\'
+  parent:
+    ParentImage|contains:
+      - 'Q-Dir'
+      - 'DesktopOK'
+  condition: selection and parent
+falsepositives:
+  - Someone who installed these tools in the public folder
+level: high

@@ -1,0 +1,24 @@
+title: Compromised Pymilvus Version Installed On Windows
+id: a9ea73df-4320-5897-8591-b5ddd1c85060
+status: experimental
+description: |
+  Detects the folder that pip creates for the two versions with the stealer.
+references:
+  - https://www.aikido.dev/blog/pymilvus-compromised
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1195.002
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains:
+      - '\pymilvus-3.0.6.dist-info'
+      - '\pymilvus-3.1.0rc122.dist-info'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

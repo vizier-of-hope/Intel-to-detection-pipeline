@@ -1,0 +1,14 @@
+evidence:
+  - 'writes ThemeCache.cmd to the Startup folders of their users'
+positives:
+  - name: file from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclreg.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\ThemeCache.cmd'
+negatives:
+  - name: another program in the Startup folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\OneNote.lnk'

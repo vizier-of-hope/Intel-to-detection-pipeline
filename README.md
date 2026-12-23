@@ -25,7 +25,7 @@ pip install -e '.[dev]'
 i2d run cases/* --as-of 2026-12-23
 ```
 
-That validates the 30 cases below, all real attacks or malware. It takes about a minute. Results go to `build/<case
+That validates the 36 cases below, all real attacks or malware. It takes about two minutes. Results go to `build/<case
 id>/`:
 
 | File | Content |
@@ -46,6 +46,7 @@ Leave out `--as-of` in daily use. It pins the date for the examples, whose IP ad
 | Case | Attack | Behaviour the rules look for |
 | --- | --- | --- |
 | `2026-10-php2shell-potassium` | PHP2Shell, attempts to install the Potassium botnet on Linux web servers | PHP or Apache starting a shell that downloads, the bot in `/tmp` |
+| `2026-11-softwareok-devicesync` | Tampered Q-Dir and DesktopOK installers, remote access tool in Python | Python without a window in ProgramData, its task and folder, tools started from the public folder |
 | `2026-12-ahk-specterpoll` | Trojanised trading software, backdoor written in AutoHotkey | renamed AutoHotkey in ProgramData, its task file and web requests |
 | `2026-12-artex-agents` | ARTEX, AI agents that attack web applications | agents that name themselves, made-up page names they ask for |
 | `2026-12-asyncrat-wav` | AsyncRAT, next stage hidden in the tones of a sound file | 7-Zip in ProgramData, programs there that start svchost, Run values with known arguments |
@@ -56,34 +57,41 @@ Leave out `--as-of` in daily use. It pins the date for the examples, whose IP ad
 | `2026-12-farfli-rat` | Fake financial documents, DLL side-loading, Farfli RAT | the loader's `--evhs` argument, logon script in the public folder |
 | `2026-12-gitcopies-prompt-injection` | Web pages that tell coding agents to push source code to a stranger | the Git commands the pages ask for |
 | `2026-12-golden-gh0st` | Fake support tickets, Golden Gh0st RAT, VShell | Edge outside its folder, svchost with odd arguments, misspelled Run values |
+| `2026-12-hashicorp-ci-secrets` | Hijacked HashiCorp bot accounts, workflows that send out build secrets | branch and workflow names, identity tokens that AWS rejects |
 | `2026-12-iis2bleed` | IIS2Bleed, memory leak in Windows web servers | the status codes it leaves in the IIS log |
 | `2026-12-iso-valleyrat` | Disk image sent by chat, DLL side-loading, ValleyRAT | fake EdgeUpdate directory, `VSPMsg.dll` in ProgramData |
 | `2026-12-israel-tax-rmm` | Fake Israel Tax Authority pages, remote management tool | the tool's folder and its downloads from bare IP addresses |
+| `2026-12-ivanti-itsm` | Credentials stolen from Ivanti ITSM Cloud, sign-ins to customers' Microsoft 365 | Ivanti applications signing in from the attacker's regions or with an old secret |
 | `2026-12-jsceal` | JSCeal, encrypted JavaScript in a bundled Node.js | Smart App Control switched off, Node.js in System32 |
 | `2026-12-jscript-screenconnect` | Fake tax document, script that repairs its own persistence, ScreenConnect | script run from a ZIP, silent script in a scheduled task |
 | `2026-12-mirth-cve-2026-128050` | Healthcare servers exploited within 13 hours of disclosure | shell started by the Mirth service, search for AWS keys |
 | `2026-12-mssql-writepage` | SQL Server password guessing, DLL written through the database | programs in `MSSQL\DATA`, downloads through xp_cmdshell, fake Defender names |
 | `2026-12-nemesiis` | NemesIIS, mass exploitation of IIS for ransomware, mining and remote access | IIS starting shells and download tools, fake svchost names, backdoor accounts |
+| `2026-12-nemesiis-worm` | Worm that spreads between IIS servers through the same flaw | its tasks, file names, download paths and Defender exclusions |
 | `2026-12-olympic-rat` | Fake German tax portal, loader hidden in the browser cache, Olympic RAT | Explorer starting PowerShell with character codes, fake compilers in the user profile |
 | `2026-12-pendlock` | Pendlock, a Rust implant that only unlocks for its victim | programs that services start in the public folder, system processes without their usual switches, its log files and pipes |
+| `2026-12-pymilvus` | Milvus package for Python, published with a credential stealer | the folder that pip creates for the two bad versions |
 | `2026-12-redis-ci-secrets` | Stolen GitHub tokens, workflows that print Redis's build secrets | workflow run on a branch named after a secret audit |
 | `2026-12-remus-issue-replies` | Fake fixes in replies to bug reports, RemusStealer | PowerShell that assembles a download address, programs in the Windows cache |
 | `2026-12-rust-llm-stealer` | Stealer that lets a language model send wallets to Telegram | none: the source gives a hash only |
 | `2026-12-spectral-llm-agent` | Spectral, malware that asks a language model for commands | its Run values, fake svchost starting PowerShell |
+| `2026-12-suomirat` | KongTuke, fake verification pages, Suomirat backdoor written in Rust | download paths, files in the Themes folder, ThemeCache autostart, hidden browser |
 | `2026-12-teams-mister-shell` | Fake IT support on Teams, Quick Assist, Mister Shell and EtherRAT | batch file in a Run key, download of a portable Node.js |
 | `2026-12-tonrat-hospitality` | Photo archives for hotels, shortcut files, TonRAT | Run key `OneDrive` with a trailing space, hidden variables in cmd |
 | `2026-12-vite-havoc` | Exposed Vite development servers, customised Havoc implant | Node.js starting discovery and download commands, code in module requests |
 | `2026-12-wallet-fix-phishing` | Fake security advisories that ask for wallet recovery phrases | none: the victim only types into a web page |
 | `2026-12-xise-rat` | Disk image, XiSe RAT, ManageEngine agent run by the attacker | CMSTPLUA bypass, Run key to the public folder, agent installed with a transform file |
 
-The sources are Palo Alto Networks Unit 42 (24 cases), Bitdefender (NemesIIS and Pendlock), Microsoft (DEUTZ), Elastic
-(IIS2Bleed), Redis and Sophos (PHP2Shell). Three cases carry a `sightings.csv` with what other publishers say about the
-same indicators. For PHP2Shell, neither Sophos nor Arctic Wolf could confirm a successful attack, so that case describes
-attempts. All its rules, and those for ARTEX, IIS2Bleed and Redis, are provisional: there is no clean Linux, web server
-or GitHub log to measure them on.
+The sources are Palo Alto Networks Unit 42 (24 cases), Aikido (HashiCorp and pymilvus), Bitdefender (NemesIIS and
+Pendlock), Elastic (IIS2Bleed and Suomirat), Microsoft (DEUTZ and the NemesIIS worm), AhnLab (SoftwareOK), Ivanti, Redis
+and Sophos (PHP2Shell). Three cases carry a `sightings.csv` with what other publishers say about the same indicators.
+For PHP2Shell, neither Sophos nor Arctic Wolf could confirm a successful attack, so that case describes attempts. All
+its rules, and those for ARTEX, HashiCorp, IIS2Bleed, Ivanti and Redis, are provisional: there is no clean Linux, web
+server, GitHub or sign-in log to measure them on.
 
 Some indicators in these cases are left in review on purpose, for example an attacker's server on shared Azure hosting
-and C2 addresses last seen between May and August. They need a decision from someone on your team.
+and C2 addresses last seen between May and August. Two of the addresses that Ivanti asks to block are Microsoft's own
+sign-in servers. They need a decision from someone on your team.
 
 ## How indicators are validated
 
@@ -164,7 +172,8 @@ attack:
 ```
 
 Say which way an address works. Under a heading such as "Source addresses", or described as a scanner, it is looked for
-among the clients in web server logs. Any other address is looked for among outgoing connections.
+among the clients in web server logs. Under "Sign-in addresses" it is looked for in the sign-in logs of Entra ID. Any
+other address is looked for among outgoing connections.
 
 1. Check the indicators: `i2d iocs cases/<name>/report.md`.
 2. Rules for the indicators are generated for you. Write rules for the behaviour, which outlasts them.
@@ -221,8 +230,8 @@ queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a tes
   from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
 - **It is not your false-positive rate.** That needs your own baseline.
 - Splunk queries are converted and checked for errors, but never executed on Splunk.
-- There is no packaged baseline for Linux, web server, GitHub, proxy, module-load, PowerShell script or Security logs,
-  so rules for those are provisional at best.
+- There is no packaged baseline for Linux, web server, GitHub, cloud, proxy, module-load, PowerShell script or Security
+  logs, so rules for those are provisional at best.
 - The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
   live services.
 - Only Windows/Sysmon rules get field mappings. Correlation rules are not supported.

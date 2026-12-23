@@ -1,0 +1,16 @@
+evidence:
+  - 'reports the names of infected servers with the user agent autohunt/1.0'
+positives:
+  - name: report from the worm
+    origin: reconstructed
+    event:
+      c-useragent: 'autohunt/1.0'
+      cs-method: 'POST'
+      c-uri: 'http://203.0.113.9/iispost.php'
+negatives:
+  - name: a browser
+    origin: synthetic
+    event:
+      c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+      cs-method: 'POST'
+      c-uri: 'https://example.com/post.php'

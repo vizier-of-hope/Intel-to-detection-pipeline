@@ -1,0 +1,34 @@
+evidence:
+  - 'The tampered installer writes the real program to C:\Users\Public and starts it'
+positives:
+  - name: Q-Dir
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\Public\Q-Dir.exe'
+      ParentImage: 'C:\Users\kim\Downloads\Q-Dir_Installer_x64.exe'
+      CommandLine: 'C:\Users\Public\Q-Dir.exe'
+  - name: DesktopOK
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\Public\DesktopOK.exe'
+      ParentImage: 'C:\Users\kim\Downloads\DesktopOK_Installer_x64.exe'
+      CommandLine: 'C:\Users\Public\DesktopOK.exe'
+negatives:
+  - name: Q-Dir opens a file
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\notepad.exe'
+      ParentImage: 'C:\Program Files\Q-Dir\Q-Dir.exe'
+      CommandLine: 'notepad.exe notes.txt'
+  - name: DesktopOK starts itself again
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\DesktopOK\DesktopOK.exe'
+      ParentImage: 'C:\Program Files\DesktopOK\DesktopOK.exe'
+      CommandLine: 'DesktopOK.exe -bg'
+  - name: another program in the public folder
+    origin: synthetic
+    event:
+      Image: 'C:\Users\Public\setup.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'setup.exe'

@@ -112,6 +112,27 @@ def test_attackers_addresses_are_looked_for_where_they_appear(make_report, basel
     assert rules["ioc_web_client"][1].outcome is Outcome.PROVISIONAL  # there is no web server baseline
 
 
+def test_addresses_that_sign_in_are_looked_for_in_the_sign_in_log(make_report, baseline):
+    body = """# Indicators
+- 185.93.89[.]43
+# Sign-in addresses
+- 45.61.137[.]16"""
+    rules = _built(make_report, baseline, body)
+    assert set(rules) == {"ioc_network_connection", "ioc_sign_in"}
+    sign_in = rules["ioc_sign_in"][0]
+    assert sign_in["logsource"] == {"product": "azure", "service": "signinlogs"}
+    assert sign_in["detection"]["selection"] == {"IPAddress": ["45.61.137.16"]}
+
+
+def test_hashes_of_files_that_never_run_get_no_linux_rule(make_report, baseline):
+    body = f"# Indicators\n- {'0c5486f1' * 8} - package.whl\n- {'1d5486f1' * 8} - workflow.yml"
+    assert _built(make_report, baseline, body, platform="linux") == {}
+
+
+def test_delphi_libraries_are_looked_for_among_loaded_modules(make_report, baseline):
+    assert set(_built(make_report, baseline, f"# Indicators\n- {'0c5486f1' * 8} - evil.bpl")) == {"ioc_image_load"}
+
+
 def test_linux_attacks_get_linux_rules(make_report, baseline):
     body = f"""# Indicators
 - evil-host[.]com

@@ -1,0 +1,27 @@
+title: Microsoft Defender Told To Ignore The NemesIIS Worm
+id: 36a0c51b-2e74-5499-a720-f7ee60ba90da
+status: experimental
+description: |
+  Detects exclusions of Microsoft Defender for the files of the worm.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\Windows Defender\Exclusions\'
+  name:
+    TargetObject|endswith:
+      - '\iis.exe'
+      - '\iisadmin.exe'
+      - '\sihosts.exe'
+  condition: selection and name
+falsepositives:
+  - Unknown
+level: high

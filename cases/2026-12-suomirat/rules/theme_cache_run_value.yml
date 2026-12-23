@@ -1,0 +1,23 @@
+title: Run Value Named ThemeCache
+id: 9315bd35-d406-5391-b10b-05a99d7d00d4
+status: experimental
+description: |
+  Detects the Run value with which Suomirat stays on a computer.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith: '\CurrentVersion\Run\ThemeCache'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

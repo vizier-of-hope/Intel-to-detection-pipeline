@@ -1,0 +1,67 @@
+evidence:
+  - 'The sign-ins first came from Hong Kong, China and Singapore, later also from South Korea'
+positives:
+  - name: sign-in from HK
+    origin: reconstructed
+    event:
+      ServicePrincipalName: 'Ivanti ITSM Mail'
+      Location: 'HK'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: sign-in from CN
+    origin: reconstructed
+    event:
+      ServicePrincipalName: 'Ivanti ITSM Mail'
+      Location: 'CN'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: sign-in from SG
+    origin: reconstructed
+    event:
+      ServicePrincipalName: 'Ivanti ITSM Mail'
+      Location: 'SG'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: sign-in from KR
+    origin: reconstructed
+    event:
+      ServicePrincipalName: 'Ivanti ITSM Mail'
+      Location: 'KR'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+negatives:
+  - name: the same application from the usual place
+    origin: synthetic
+    event:
+      ServicePrincipalName: 'Ivanti ITSM Mail'
+      Location: 'US'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: another application in HK
+    origin: synthetic
+    event:
+      ServicePrincipalName: 'Payroll'
+      Location: 'HK'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: another application in CN
+    origin: synthetic
+    event:
+      ServicePrincipalName: 'Payroll'
+      Location: 'CN'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: another application in SG
+    origin: synthetic
+    event:
+      ServicePrincipalName: 'Payroll'
+      Location: 'SG'
+      ResultType: 0
+      IPAddress: '203.0.113.9'
+  - name: another application in KR
+    origin: synthetic
+    event:
+      ServicePrincipalName: 'Payroll'
+      Location: 'KR'
+      ResultType: 0
+      IPAddress: '203.0.113.9'

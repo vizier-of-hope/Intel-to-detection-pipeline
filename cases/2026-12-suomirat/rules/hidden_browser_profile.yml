@@ -1,0 +1,27 @@
+title: Hidden Browser With A Profile In The Explorer Folder
+id: 6c91b117-5ff3-560e-8da6-b09158cd8b92
+status: experimental
+description: |
+  Detects a browser without a window whose profile is kept in the folder of Windows Explorer. Suomirat
+  runs inside such a browser.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.privilege-escalation
+  - attack.t1055
+  - attack.t1564.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'headless'
+      - '\Microsoft\Windows\Explorer\b0'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

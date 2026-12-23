@@ -1,0 +1,23 @@
+evidence:
+  - 'The package is unpacked to C:\ProgramData\Microsoft\DeviceSync\b2'
+  - 'It brings its own Python'
+positives:
+  - name: Python from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\ProgramData\Microsoft\DeviceSync\b2\py39\pythonw.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: '"C:\ProgramData\Microsoft\DeviceSync\b2\py39\pythonw.exe" agent.py'
+negatives:
+  - name: Python in Program Files
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Python312\pythonw.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'pythonw.exe idle.pyw'
+  - name: another program in ProgramData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\ProgramData\Malwarebytes\MBAMService\dbclsupdate\mbupdatrV5.exe'
+      ParentImage: 'C:\Program Files\Malwarebytes\Anti-Malware\MBAMService.exe'
+      CommandLine: '"C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\mbupdatrV5.exe" "C:\PROGRAM FILES\MALWAREBYTES\ANTI-MALWARE" "C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\config\UpdateControllerConfig.json" "C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE" "C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\staging" /db:dbupdate /su:no'

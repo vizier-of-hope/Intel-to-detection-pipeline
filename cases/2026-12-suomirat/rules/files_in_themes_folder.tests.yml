@@ -1,0 +1,60 @@
+evidence:
+  - 'downloads two more files into the user''s folder Microsoft\Windows\Themes'
+  - 'A script named wx.ps1 is left in the Themes folder'
+positives:
+  - name: vclreg.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclreg.exe'
+  - name: vclx370.dat
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclx370.dat'
+  - name: vclx370.bpl
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclx370.bpl'
+  - name: vclimg370.bpl
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\vclimg370.bpl'
+  - name: wx.ps1
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\curl.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\wx.ps1'
+negatives:
+  - name: wallpaper
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Roaming\Microsoft\Windows\Themes\TranscodedWallpaper'
+  - name: vclreg.exe in a developer's folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Dev\Bpl\vclreg.exe'
+  - name: vclx370.dat in a developer's folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Dev\Bpl\vclx370.dat'
+  - name: vclx370.bpl in a developer's folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Dev\Bpl\vclx370.bpl'
+  - name: vclimg370.bpl in a developer's folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Dev\Bpl\vclimg370.bpl'
+  - name: wx.ps1 in a developer's folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'C:\Dev\Bpl\wx.ps1'

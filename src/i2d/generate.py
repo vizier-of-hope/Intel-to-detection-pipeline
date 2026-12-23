@@ -25,8 +25,10 @@ NAMESPACE = uuid.UUID("5b0f3c1e-8f0e-4d55-9a3c-6f1c1f5a2d10")
 # written with an alternate data stream (event 15), as browsers do for downloads.
 _HASH_SOURCE = {
     "exe": "process_creation", "scr": "process_creation", "com": "process_creation",
-    "dll": "image_load", "cpl": "image_load", "ocx": "image_load", "sys": "driver_load",
+    "dll": "image_load", "cpl": "image_load", "ocx": "image_load", "bpl": "image_load", "sys": "driver_load",
 }  # fmt: skip
+# Sysmon for Linux only hashes programs that run, which these never do.
+_NEVER_RUN = {"whl", "gz", "tgz", "zip", "tar", "yml", "yaml", "json", "txt"}
 
 # The shape of Sysmon's hash field, for log sources the baseline has no example of.
 _HASHES = f"SHA1={'1' * 40},MD5={'1' * 32},SHA256={'1' * 64},IMPHASH={'1' * 32}"
@@ -116,12 +118,18 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
         ("inbound", "ioc_web_client", "Web Request From Malicious IP Address",
          "These addresses attack from outside. Behind a proxy or load balancer, match the forwarded client address.",
          {"category": "webserver"}, "c-ip", {}),
+        ("sign-in", "ioc_sign_in", "Cloud Sign-In From Malicious IP Address",
+         "Needs the sign-in logs of Entra ID, with those of service principals.",
+         {"product": "azure", "service": "signinlogs"}, "IPAddress", {}),
     ):  # fmt: skip
         if not (group := [i for i in addresses if direction in i.directions]):
             continue
         values = [i.value for i in group]
         origin = "transplant" if host else "synthetic"
-        base = host or {"cs-method": "GET", "cs-uri-stem": "/", "sc-status": 200}
+        other = (
+            {"ResultType": 0} if direction == "sign-in" else {"cs-method": "GET", "cs-uri-stem": "/", "sc-status": 200}
+        )
+        base = host or other
         # Real addresses that a substring match would confuse with the listed ones.
         near = {n for v in values for n in (v[:-1], f"{v}1", f"1{v}") if parse_ip(n) is not None}
         tests = {
@@ -152,7 +160,7 @@ def build(indicators: list[Indicator], report: Report, baseline: Baseline, autho
     for ind in (i for i in accepted if i.type in HASHES.values()):
         extension = ind.file_name.rpartition(".")[2].lower() if ind.file_name else None
         if not windows:
-            sources = ["process_creation"]
+            sources = [] if extension in _NEVER_RUN else ["process_creation"]
         elif extension is None:  # nobody said what the file is: look everywhere
             sources = ["process_creation", "image_load", "create_stream_hash"]
         else:

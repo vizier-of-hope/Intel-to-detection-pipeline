@@ -1,0 +1,22 @@
+title: DeviceSync Remote Access Tool Started
+id: 5fdfe138-fd43-5b73-a312-fccca09c0f39
+status: experimental
+description: |
+  Detects the script of the remote access tool in a command line, wherever it was unpacked.
+references:
+  - https://asec.ahnlab.com/en/96827/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.006
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: 'py_client_dsv2.py'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

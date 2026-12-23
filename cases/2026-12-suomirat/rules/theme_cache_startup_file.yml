@@ -1,0 +1,25 @@
+title: ThemeCache.cmd In A Startup Folder
+id: 9d34cf0a-4b78-5a3c-9e70-34121d26bc45
+status: experimental
+description: |
+  Detects the batch file that Suomirat writes to Startup folders, also on other computers.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1547.001
+  - attack.lateral-movement
+  - attack.t1021.002
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: '\Startup\ThemeCache.cmd'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

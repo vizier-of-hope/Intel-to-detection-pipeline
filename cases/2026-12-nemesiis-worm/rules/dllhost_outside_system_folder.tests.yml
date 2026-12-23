@@ -1,0 +1,34 @@
+evidence:
+  - 'This loader has been seen as iis.exe, iisadmin.exe, iisadmin.exe.exe, dllhost.exe and dll.exe'
+positives:
+  - name: loader in a temporary folder
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'dllhost.exe'
+negatives:
+  - name: the real 32-bit one
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\SysWOW64\DllHost.exe /Processid:{16D99191-6280-4B33-A2F5-04805A0FC582}'
+  - name: the real 64-bit one
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\System32\DllHost.exe /Processid:{3AD05575-8857-4850-9277-11B85BDB8E09}'
+  - name: a copy kept by Windows
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\WinSxS\amd64_microsoft-windows-com-surrogate-core_10.0.20348.1\dllhost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'dllhost.exe'
+  - name: another program there
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\Temp\setup.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'setup.exe'

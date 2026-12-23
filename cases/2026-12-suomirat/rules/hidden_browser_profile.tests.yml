@@ -1,0 +1,22 @@
+evidence:
+  - 'starts a hidden browser with the profile folder Microsoft\Windows\Explorer\b0'
+positives:
+  - name: browser from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+      ParentImage: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'msedge.exe --headless=new --user-data-dir="C:\Users\kim\AppData\Local\Microsoft\Windows\Explorer\b0"'
+negatives:
+  - name: automated test of a website
+    origin: synthetic
+    event:
+      Image: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'chrome.exe --headless=new --user-data-dir=C:\Temp\profile https://example.com'
+  - name: someone looks into the folder
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'explorer.exe C:\Users\kim\AppData\Local\Microsoft\Windows\Explorer\b0'

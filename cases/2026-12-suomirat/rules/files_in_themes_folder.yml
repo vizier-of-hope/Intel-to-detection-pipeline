@@ -1,0 +1,32 @@
+title: Suomirat Files In The Themes Folder
+id: 76d6f610-7958-5529-95cb-404097047bdf
+status: experimental
+description: |
+  Detects the files of Suomirat in the user's Themes folder. Windows keeps wallpapers there, no
+  programs or libraries.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: '\AppData\Roaming\Microsoft\Windows\Themes\'
+  name:
+    TargetFilename|endswith:
+      - '\vclreg.exe'
+      - '\vclx370.dat'
+      - '\vclx370.bpl'
+      - '\vclimg370.bpl'
+      - '\wx.ps1'
+  condition: selection and name
+falsepositives:
+  - Unlikely
+level: high

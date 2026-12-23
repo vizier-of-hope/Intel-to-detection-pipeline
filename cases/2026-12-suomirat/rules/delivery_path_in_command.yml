@@ -1,0 +1,27 @@
+title: Command Line With The Download Paths Of KongTuke
+id: 7007ebb9-16a5-54ab-930d-3412e6af474e
+status: experimental
+description: |
+  Detects the paths from which the batch file, the host program and Suomirat are downloaded.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - '/ue/c/'
+      - '/ue/x/'
+      - '/ue/b/'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

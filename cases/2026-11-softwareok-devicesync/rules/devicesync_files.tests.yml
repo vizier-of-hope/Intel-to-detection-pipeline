@@ -1,0 +1,20 @@
+evidence:
+  - 'It downloads 7zr.exe, a genuine unpacking tool, and the package dsv2_py39_agent.7z'
+  - 'The package is unpacked to C:\ProgramData\Microsoft\DeviceSync\b2'
+positives:
+  - name: unpacked script
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\Public\7zr.exe'
+      TargetFilename: 'C:\ProgramData\Microsoft\DeviceSync\b2\py39\agent\py_client_dsv2.py'
+  - name: downloaded package
+    origin: reconstructed
+    event:
+      Image: 'C:\Users\kim\Downloads\Q-Dir_Installer_x64.exe'
+      TargetFilename: 'C:\Users\kim\AppData\Local\Temp\dsv2_py39_agent.7z'
+negatives:
+  - name: a real file in ProgramData
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\PROGRAMDATA\MALWAREBYTES\MBAMSERVICE\dbclsupdate\mbupdatrV5.exe'
+      TargetFilename: 'C:\ProgramData\Malwarebytes\MBAMService\config\UpdateControllerConfig.json.bak'

@@ -1,0 +1,29 @@
+evidence:
+  - 'It creates the scheduled tasks WinDefUpd, which runs every 30 minutes, and WinDefUpdBoot'
+positives:
+  - name: task that runs every 30 minutes
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      TargetFilename: 'C:\Windows\System32\Tasks\WinDefUpd'
+  - name: task that runs at logon
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\svchost.exe'
+      TargetFilename: 'C:\Windows\System32\Tasks\WinDefUpdBoot'
+negatives:
+  - name: a real task file
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\system32\svchost.exe'
+      TargetFilename: 'C:\Windows\System32\Tasks\AVG'
+  - name: a folder of that name elsewhere
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'D:\Archive\WinDefUpd'
+  - name: another folder with the second name
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\explorer.exe'
+      TargetFilename: 'D:\Archive\WinDefUpdBoot'

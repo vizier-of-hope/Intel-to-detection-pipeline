@@ -1,0 +1,28 @@
+title: Dllhost Outside The Windows System Folders
+id: d762e706-3375-5791-b64f-c036a2cdf60c
+status: experimental
+description: |
+  Detects a program called dllhost.exe that does not run from a Windows system folder. The loader uses
+  this name.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\dllhost.exe'
+  filter_system:
+    Image|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+      - 'C:\Windows\WinSxS\'
+  condition: selection and not filter_system
+falsepositives:
+  - Windows installed on another drive
+level: high

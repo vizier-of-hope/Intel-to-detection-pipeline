@@ -1,0 +1,26 @@
+title: Python Without A Window Started From ProgramData
+id: 2e8ff2ea-719d-59cb-b3e4-a2a1da5af8e9
+status: experimental
+description: |
+  Detects pythonw.exe below C:\ProgramData. Python is normally installed in Program Files or in the
+  user's profile, so this also finds other malware that brings its own Python.
+references:
+  - https://asec.ahnlab.com/en/96827/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.006
+  - attack.stealth
+  - attack.t1564.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|startswith: 'C:\ProgramData\'
+    Image|endswith: '\pythonw.exe'
+  condition: selection
+falsepositives:
+  - Python distributions installed for all users in ProgramData, such as Anaconda
+level: medium

@@ -1,0 +1,19 @@
+evidence:
+  - 'The backdoor talks to /agent/v2/handshake and /agent/v2/beacon on its server'
+positives:
+  - name: handshake
+    origin: reconstructed
+    event:
+      cs-method: 'POST'
+      c-uri: 'https://c2.example/agent/v2/handshake'
+  - name: beacon
+    origin: reconstructed
+    event:
+      cs-method: 'POST'
+      c-uri: 'https://c2.example/agent/v2/beacon'
+negatives:
+  - name: another agent
+    origin: synthetic
+    event:
+      cs-method: 'POST'
+      c-uri: 'https://monitoring.example.com/agent/v1/status'

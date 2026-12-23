@@ -1,0 +1,26 @@
+title: Scheduled Task Of The DeviceSync Tool Created
+id: c574ce8e-6984-5a90-8c04-199735cdfe8d
+status: experimental
+description: |
+  Detects the task file MicrosoftEdge_dcntel. The name imitates Microsoft Edge.
+references:
+  - https://asec.ahnlab.com/en/96827/
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.execution
+  - attack.t1053.005
+  - attack.stealth
+  - attack.t1036.004
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: '\MicrosoftEdge_dcntel'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

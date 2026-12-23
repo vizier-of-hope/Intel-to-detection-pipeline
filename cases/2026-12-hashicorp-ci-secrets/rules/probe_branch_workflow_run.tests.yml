@@ -1,0 +1,60 @@
+evidence:
+  - 'The accounts push workflows to branches named probe- plus four digits, ci/envprobe- or ci/awsex-'
+positives:
+  - name: probe in Vault
+    origin: reconstructed
+    event:
+      action: 'workflows.created_workflow_run'
+      head_branch: 'probe-6223-vault-31'
+      name: 'docs-check'
+      event: 'push'
+      actor: 'kim'
+  - name: preview build
+    origin: reconstructed
+    event:
+      action: 'workflows.created_workflow_run'
+      head_branch: 'ci/envprobe-2f9c1'
+      name: 'Preview'
+      event: 'push'
+      actor: 'kim'
+  - name: Packer
+    origin: reconstructed
+    event:
+      action: 'workflows.created_workflow_run'
+      head_branch: 'ci/awsex-17396'
+      name: 'ci-exfil-17396'
+      event: 'push'
+      actor: 'kim'
+negatives:
+  - name: an ordinary run
+    origin: synthetic
+    event:
+      action: 'workflows.created_workflow_run'
+      head_branch: 'main'
+      name: 'CI'
+      event: 'push'
+      actor: 'kim'
+  - name: someone deletes an old run
+    origin: synthetic
+    event:
+      action: 'workflows.delete_workflow_run'
+      head_branch: 'probe-timeouts'
+      name: 'CI'
+      event: 'push'
+      actor: 'kim'
+  - name: someone deletes a preview run
+    origin: synthetic
+    event:
+      action: 'workflows.delete_workflow_run'
+      head_branch: 'ci/envprobe-old'
+      name: 'CI'
+      event: 'push'
+      actor: 'kim'
+  - name: someone deletes another run
+    origin: synthetic
+    event:
+      action: 'workflows.delete_workflow_run'
+      head_branch: 'ci/awsex-old'
+      name: 'CI'
+      event: 'push'
+      actor: 'kim'

@@ -1,0 +1,25 @@
+title: Web Request To The C2 Paths Of Suomirat
+id: c597a407-9f72-50da-91b0-c3277d8d9061
+status: experimental
+description: |
+  Detects the first two requests of Suomirat to its server, whichever domain it uses that day. The proxy
+  has to decrypt HTTPS to see the path.
+references:
+  - https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+  - attack.t1568.002
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-uri|contains:
+      - '/agent/v2/handshake'
+      - '/agent/v2/beacon'
+  condition: selection
+falsepositives:
+  - Other software with the same paths
+level: medium

@@ -1,0 +1,34 @@
+evidence:
+  - 'This loader has been seen as iis.exe, iisadmin.exe, iisadmin.exe.exe, dllhost.exe and dll.exe'
+positives:
+  - name: loader as iis.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\iis.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'iis.exe'
+  - name: loader as iisadmin.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\iisadmin.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'iisadmin.exe'
+  - name: loader as iisadmin.exe.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\iisadmin.exe.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'iisadmin.exe.exe'
+  - name: loader as dll.exe
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\Temp\dll.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'dll.exe'
+negatives:
+  - name: the real setup tool of IIS
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\inetsrv\iissetup.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: '.\inetsrv\iissetup.exe  /keygen '

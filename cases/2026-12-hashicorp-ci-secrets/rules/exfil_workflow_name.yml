@@ -1,0 +1,25 @@
+title: GitHub Workflow With Exfil In Its Name
+id: bcfed498-ea42-5fc5-93c3-9a4250358a95
+status: experimental
+description: |
+  Detects workflow runs whose name says that they take data out. One of the attacker's did.
+references:
+  - https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1677
+  - attack.exfiltration
+  - attack.t1567
+logsource:
+  product: github
+  service: audit
+detection:
+  selection:
+    action: 'workflows.created_workflow_run'
+    name|contains: 'exfil'
+  condition: selection
+falsepositives:
+  - Tests of a security team
+level: high

@@ -1,0 +1,24 @@
+evidence:
+  - 'An installed copy leaves the folder pymilvus-3.0.6.dist-info or pymilvus-3.1.0rc122.dist-info'
+positives:
+  - name: released version
+    origin: reconstructed
+    event:
+      Image: 'C:\Python312\python.exe'
+      TargetFilename: 'C:\Python312\Lib\site-packages\pymilvus-3.0.6.dist-info\METADATA'
+  - name: test version
+    origin: reconstructed
+    event:
+      Image: 'C:\Python312\python.exe'
+      TargetFilename: 'C:\Python312\Lib\site-packages\pymilvus-3.1.0rc122.dist-info\METADATA'
+negatives:
+  - name: the version before it
+    origin: synthetic
+    event:
+      Image: 'C:\Python312\python.exe'
+      TargetFilename: 'C:\Python312\Lib\site-packages\pymilvus-3.0.5.dist-info\METADATA'
+  - name: a real Python package
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Program Files (x86)\Python312-32\python.exe'
+      TargetFilename: 'C:\Program Files (x86)\Python312-32\Lib\site-packages\pip-23.2.1.dist-info\AUTHORS.txt'
