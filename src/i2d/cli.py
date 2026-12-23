@@ -1,0 +1,127 @@
+"""Command line interface. Exit status: 0 everything validated, 1 something was
+rejected, 2 the harness could not run."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from . import attack, baseline, corroborate, pipeline, render, report
+from .engines import ElasticEngine
+from .models import Status
+
+MARK = {Status.PASS: "pass", Status.WARN: "WARN", Status.FAIL: "FAIL", Status.SKIP: "skip"}
+
+
+def _known_good(args) -> baseline.Baseline:
+    known_good = baseline.Baseline(args.baseline) if args.baseline else baseline.Baseline()
+    if not known_good.categories:
+        raise FileNotFoundError(f"no baseline (*.jsonl.xz) in {known_good.directory}")
+    return known_good
+
+
+def _run(args) -> int:
+    policy, known_good = pipeline.load_policy(args.policy), _known_good(args)
+    elastic = ElasticEngine(args.elastic, os.environ.get("ELASTIC_API_KEY")) if args.elastic else None
+    ok = True
+    for case in args.case:
+        result = pipeline.run_case(
+            case,
+            as_of=args.as_of,
+            policy=policy,
+            baseline=known_good,
+            feeds=args.feed,
+            online=args.online,
+            elastic=elastic,
+        )
+        target = render.write(result, args.out)
+        ok &= result.ok
+        print(f"{result.report.meta.get('id')}  {result.report.meta.get('title')}")
+        for claim in result.claims:
+            if claim.status is Status.FAIL:
+                print(f"  report FAIL {claim.check}: {claim.detail}")
+        for rule in result.rules:
+            print(f"\n  {rule.outcome:<11} {rule.title}")
+            for gate in rule.gates:
+                if args.verbose or gate.status is not Status.PASS:
+                    print(f"    {MARK[gate.status]}  {gate.check}: {gate.detail}")
+        print("\n  " + render.summary(result).replace("\n", "\n  "))
+        print(f"  written to {target}\n")
+    return 0 if ok else 1
+
+
+def _iocs(args) -> int:
+    source = report.load(args.report)
+    claims = report.validate(source, args.as_of or date.today())
+    policy = pipeline.load_policy(args.policy)
+    sources = [corroborate.FeedFile(f) for f in args.feed]
+    if args.online:
+        sources += corroborate.online_sources(source, policy["indicators"]["max_tlp_for_online_lookup"])
+    found = pipeline.validate_indicators(source, policy, args.as_of or date.today(), sources, _known_good(args))
+    for claim in claims:
+        if claim.status is Status.FAIL:
+            print(f"report FAIL {claim.check}: {claim.detail}")
+    for ind in found:
+        print(f"{ind.verdict:<9} {ind.type:<7} {render.defang(ind)}\n          {render._reasons(ind)}")
+    return 0 if all(c.status is not Status.FAIL for c in claims) else 1
+
+
+def _attack(args) -> int:
+    index = attack.build_index(args.stix)
+    attack.INDEX.write_text(json.dumps(index, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"ATT&CK v{index['version']}: {len(index['techniques'])} techniques -> {attack.INDEX}")
+    return 0
+
+
+def _baseline(args) -> int:
+    for category, (events, unique) in baseline.build(args.evtx, args.out, set(args.category) or None).items():
+        print(f"{category}: {events} events, {unique} unique")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="i2d", description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(required=True, metavar="command")
+
+    def common(p) -> None:
+        p.add_argument("--as-of", type=date.fromisoformat, metavar="DATE", help="judge indicator age as of this day")
+        p.add_argument("--policy", type=Path, help="policy file (default: the packaged one)")
+        p.add_argument("--baseline", type=Path, help="known-good telemetry (default: the packaged goodware logs)")
+        p.add_argument("--feed", type=Path, action="append", default=[], help="CSV feed to corroborate against")
+        p.add_argument("--online", action="store_true", help="also ask ThreatFox / VirusTotal (needs API keys)")
+
+    p = commands.add_parser("run", help="validate a case's indicators and rules, and write what passes")
+    p.add_argument("case", type=Path, nargs="+")
+    p.add_argument("--out", type=Path, default=Path("build"))
+    p.add_argument("--elastic", metavar="URL", help="also execute deployed queries on this Elasticsearch")
+    p.add_argument("-v", "--verbose", action="store_true", help="show passing gates too")
+    common(p)
+    p.set_defaults(run=_run)
+
+    p = commands.add_parser("iocs", help="only extract and validate a report's indicators")
+    p.add_argument("report", type=Path)
+    common(p)
+    p.set_defaults(run=_iocs)
+
+    p = commands.add_parser("attack", help="rebuild the ATT&CK index from MITRE's enterprise-attack.json")
+    p.add_argument("stix", type=Path)
+    p.set_defaults(run=_attack)
+
+    p = commands.add_parser("baseline", help="build a known-good baseline from a directory of Sysmon EVTX files")
+    p.add_argument("evtx", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("--category", action="append", default=[], help="only this Sigma category (repeatable)")
+    p.set_defaults(run=_baseline)
+
+    args = parser.parse_args(argv)
+    try:
+        return args.run(args)
+    except (OSError, ValueError, LookupError, RuntimeError, yaml.YAMLError) as error:
+        print(f"i2d: {error}", file=sys.stderr)
+        return 2

@@ -1,0 +1,29 @@
+title: Node.js Runtime In AppData Unpacks An Archive From Temp
+id: b8b6a0c1-9c1b-4a53-a1b4-2f7e4f6d9e35
+status: experimental
+description: |
+  Detects a node.exe that was installed below the user's local AppData folder starting tar.exe
+  on an archive in the Temp folder. The Node.js backdoor unpacks its modules this way. Matching
+  on the folder as well as the archive name keeps the rule working when the name changes.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-ClickFix-pushes-malicious-MSI-for-Node_js-backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|contains: '\AppData\Local\'
+    ParentImage|endswith: '\runtime\node.exe'
+    Image|endswith: '\tar.exe'
+    CommandLine|contains:
+      - '\Temp\'
+      - 'wra-unpack-' # in case the archive is passed as a relative path
+  condition: selection
+falsepositives:
+  - Desktop applications that bundle Node.js and update themselves
+level: medium

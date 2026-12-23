@@ -1,0 +1,54 @@
+# What it takes for an indicator or a rule to ship. Copy, edit, pass with --policy.
+
+indicators:
+  # How long an indicator stays actionable after it was last observed. Infrastructure
+  # gets reassigned; a file hash always identifies the same file, so it has no limit.
+  max_age_days: {ipv4: 90, ipv6: 90, domain: 365, url: 180, email: 365}
+
+  # A single source is enough only when it is graded this or better on the Admiralty
+  # scale (A = completely reliable ... F = cannot be judged). Below that, another
+  # independent source has to agree.
+  single_source_min_reliability: B
+
+  # Never send indicators from reports above this marking to online services.
+  max_tlp_for_online_lookup: GREEN
+
+# MISP warninglists by consequence. Every list not named here means "review".
+warninglists:
+  # The value cannot identify an attacker, whatever the report says.
+  reject:
+    - rfc1918
+    - rfc3849
+    - rfc5735
+    - rfc6598
+    - rfc6761
+    - multicast
+    - ipv6-linklocal
+    - empty-hashes
+    - eicar.com
+    - common-ioc-false-positive
+    - ti-falsepositives
+    - nioc-filehash
+    - mozilla-CA
+    - mozilla-IntermediateCA
+    - microsoft-win10-connection-endpoints
+  # Too broad to say anything: attackers' domains make the top million too.
+  ignore:
+    - tranco
+    - google-chrome-crux-1million
+    - tlds
+    - second-level-tlds
+    - ovh-cluster
+    # Covers whole hosting providers: it lists nearly half of the C2 addresses in
+    # several hundred published Unit 42 reports, so it does not separate good from bad.
+    - vpn-ipv4
+    - vpn-ipv6
+    - covid
+    - covid-19-cyber-threat-coalition-whitelist
+    - covid-19-krassi-whitelist
+
+rules:
+  # Alerts allowed on the known-good baseline, by rule level (raw event volume).
+  max_baseline_hits: {informational: 100, low: 25, medium: 5, high: 0, critical: 0}
+  # With fewer baseline events than this for a log source, "no alerts" proves nothing.
+  min_baseline_events: 100

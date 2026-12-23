@@ -1,0 +1,32 @@
+title: Msiexec Runs A VBScript In Batch Mode
+id: 0f4d5a0e-62f3-4a0a-8f5b-6b9c0f0f8a27
+status: experimental
+description: |
+  Detects an MSI custom action that starts wscript or cscript in silent batch mode on a .vbs
+  file. The Node.js backdoor installer starts its launcher this way. The report shows the command
+  without a path, so the rule does not require one.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-ClickFix-pushes-malicious-MSI-for-Node_js-backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059.005
+  - attack.stealth
+  - attack.t1218.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\msiexec.exe'
+    Image|endswith:
+      - '\wscript.exe'
+      - '\cscript.exe'
+    CommandLine|contains|all:
+      - '//B'
+      - '.vbs'
+  condition: selection
+falsepositives:
+  - Installers that run VBScript helpers through an external script host
+level: medium

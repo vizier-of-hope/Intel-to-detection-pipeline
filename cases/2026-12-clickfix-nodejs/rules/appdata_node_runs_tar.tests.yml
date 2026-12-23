@@ -1,0 +1,41 @@
+evidence:
+  - 'The bundled %LOCALAPPDATA%\IndigoSepia\runtime\node.exe runs TanSlate.js'
+  - archives named %TEMP%\wra-unpack-*.tar and starts tar.exe three times to unpack them
+positives:
+  - name: module bundle passed as a relative path
+    origin: reconstructed
+    event:
+      Image: C:\Windows\System32\tar.exe
+      ParentImage: C:\Users\kim\AppData\Local\IndigoSepia\runtime\node.exe
+      CommandLine: 'tar.exe -xf wra-unpack-1.tar'
+  - name: same step after the archive was renamed
+    origin: reconstructed
+    event:
+      Image: C:\Windows\System32\tar.exe
+      ParentImage: C:\Users\kim\AppData\Local\IndigoSepia\runtime\node.exe
+      CommandLine: 'tar.exe -xf C:\Users\kim\AppData\Local\Temp\bundle.tar -C C:\Users\kim\AppData\Local\IndigoSepia\app'
+negatives:
+  - name: developer unpacks an archive with the installed Node.js
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\tar.exe
+      ParentImage: C:\Program Files\nodejs\runtime\node.exe
+      CommandLine: 'tar -xf C:\Users\kim\AppData\Local\Temp\pkg.tar'
+  - name: version manager's node, not a bundled runtime
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\tar.exe
+      ParentImage: C:\Users\kim\AppData\Local\nvm\v22.1.0\node.exe
+      CommandLine: 'tar -xf C:\Users\kim\AppData\Local\Temp\pkg.tar'
+  - name: bundled runtime starts something else
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\cmd.exe
+      ParentImage: C:\Users\kim\AppData\Local\Vendor\runtime\node.exe
+      CommandLine: 'cmd.exe /c dir C:\Users\kim\AppData\Local\Temp\'
+  - name: bundled runtime unpacks from its own folder
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\tar.exe
+      ParentImage: C:\Users\kim\AppData\Local\Vendor\runtime\node.exe
+      CommandLine: 'tar -xf C:\Users\kim\AppData\Local\Vendor\update.tar'

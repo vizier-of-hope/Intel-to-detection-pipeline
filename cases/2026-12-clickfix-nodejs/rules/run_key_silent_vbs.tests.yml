@@ -1,0 +1,61 @@
+evidence:
+  - reg.exe adds a value named IndigoSepia to the user's CurrentVersion\Run key
+  - 'The value runs `wscript.exe //B //Nologo` on the .vbs launcher in %LOCALAPPDATA%'
+positives:
+  - name: persistence from the report
+    origin: reconstructed
+    event:
+      EventType: SetValue
+      Image: C:\Windows\System32\reg.exe
+      TargetObject: HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\IndigoSepia
+      Details: 'wscript.exe //B //Nologo "C:\Users\kim\AppData\Local\IndigoSepia\HostRuntime89.vbs"'
+  - name: value written with an unexpanded variable
+    origin: reconstructed
+    event:
+      EventType: SetValue
+      Image: C:\Windows\System32\reg.exe
+      TargetObject: HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\IndigoSepia
+      Details: 'wscript.exe //B //Nologo "%%LOCALAPPDATA%%\IndigoSepia\HostRuntime89.vbs"'
+negatives:
+  - name: Empire Run key persistence (malicious, but not this behaviour)
+    origin: observed # OTRF Security-Datasets, empire_persistence_registry_modification_run_keys_standard_user
+    event:
+      EventType: SetValue
+      Image: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      TargetObject: HKU\S-1-5-21-3125456671-949036322-3048627137-1104\Software\Microsoft\Windows\CurrentVersion\Run\Updater
+      Details: '"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -c "$x=$((gp HKCU:Software\Microsoft\Windows\CurrentVersion Debug).Debug);powershell -Win Hidden -enc $x"'
+  - name: same command stored somewhere that does not run it
+    origin: synthetic
+    event:
+      EventType: SetValue
+      Image: C:\Windows\explorer.exe
+      TargetObject: HKU\S-1-5-21-1\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU\a
+      Details: 'wscript.exe //B C:\Users\kim\AppData\Local\Vendor\start.vbs'
+  - name: script that shows its window
+    origin: synthetic
+    event:
+      EventType: SetValue
+      Image: C:\Windows\System32\reg.exe
+      TargetObject: HKU\S-1-5-21-1\Software\Microsoft\Windows\CurrentVersion\Run\Vendor
+      Details: 'wscript.exe C:\Users\kim\AppData\Local\Vendor\start.vbs'
+  - name: silent script in Program Files
+    origin: synthetic
+    event:
+      EventType: SetValue
+      Image: C:\Windows\System32\msiexec.exe
+      TargetObject: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Vendor
+      Details: 'wscript.exe //B "C:\Program Files\Vendor\start.vbs"'
+  - name: silent JScript
+    origin: synthetic
+    event:
+      EventType: SetValue
+      Image: C:\Windows\System32\reg.exe
+      TargetObject: HKU\S-1-5-21-1\Software\Microsoft\Windows\CurrentVersion\Run\Vendor
+      Details: 'wscript.exe //B C:\Users\kim\AppData\Local\Vendor\start.js'
+  - name: application that takes a script as its argument
+    origin: synthetic
+    event:
+      EventType: SetValue
+      Image: C:\Windows\System32\reg.exe
+      TargetObject: HKU\S-1-5-21-1\Software\Microsoft\Windows\CurrentVersion\Run\Vendor
+      Details: 'C:\Users\kim\AppData\Local\Vendor\runner.exe //B start.vbs'

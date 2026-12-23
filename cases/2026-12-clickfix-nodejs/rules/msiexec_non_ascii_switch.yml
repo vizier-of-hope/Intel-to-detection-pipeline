@@ -1,0 +1,32 @@
+title: Msiexec Remote Install With Non-ASCII Characters In A Switch
+id: 6d0a3a55-3b34-4e0c-9d0e-0a5d2f4d7c11
+status: experimental
+description: |
+  Detects msiexec started from the Windows shell with a URL and a command-line switch that
+  contains a non-ASCII character. msiexec accepts look-alike Unicode letters in its switches,
+  so "/paᶜKᵃGe" installs a remote package without containing the string "/package".
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-ClickFix-pushes-malicious-MSI-for-Node_js-backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.stealth
+  - attack.t1218.007
+  - attack.t1027.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\msiexec.exe'
+    ParentImage|endswith: '\explorer.exe'
+    CommandLine|contains: '://'
+    # A space, a dash or slash, then letters running into something outside printable ASCII.
+    # The leading space keeps non-ASCII characters in a URL or file path from matching.
+    CommandLine|re: ' [/-][A-Za-z]*[^ -~]'
+  condition: selection
+falsepositives:
+  - Unknown
+level: high

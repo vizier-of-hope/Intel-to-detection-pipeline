@@ -1,0 +1,57 @@
+evidence:
+  - 'msiexec.exe writes node.exe, TanSlate.js, HostRuntime89.vbs and several .pak files below %LOCALAPPDATA%\IndigoSepia\'
+  - wscript.exe //B //Nologo HostRuntime89.vbs
+positives:
+  - name: launcher exactly as the report shows it
+    origin: reconstructed
+    event:
+      Image: C:\Windows\System32\wscript.exe
+      ParentImage: C:\Windows\System32\msiexec.exe
+      CommandLine: wscript.exe //B //Nologo HostRuntime89.vbs
+  - name: launcher with its full path
+    origin: reconstructed
+    event:
+      Image: C:\Windows\System32\wscript.exe
+      ParentImage: C:\Windows\System32\msiexec.exe
+      CommandLine: '"C:\Windows\System32\wscript.exe" //B //Nologo "C:\Users\kim\AppData\Local\IndigoSepia\HostRuntime89.vbs"'
+  - name: same launcher through cscript
+    origin: reconstructed
+    event:
+      Image: C:\Windows\SysWOW64\cscript.exe
+      ParentImage: C:\Windows\SysWOW64\msiexec.exe
+      CommandLine: 'cscript.exe //B //Nologo C:\Users\kim\AppData\Local\IndigoSepia\HostRuntime89.vbs'
+negatives:
+  - name: Empire VBS launcher double-clicked by a user (malicious, but not this behaviour)
+    origin: observed # OTRF Security-Datasets, empire_launcher_vbs
+    event:
+      Image: C:\Windows\System32\wscript.exe
+      ParentImage: C:\Windows\explorer.exe
+      ParentCommandLine: C:\windows\Explorer.EXE
+      CommandLine: '"C:\windows\System32\WScript.exe" "C:\Users\pgustavo\Desktop\launcher.vbs" '
+      CurrentDirectory: C:\Users\pgustavo\Desktop\
+      User: THESHIRE\pgustavo
+      IntegrityLevel: Medium
+  - name: logon script from AppData
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\wscript.exe
+      ParentImage: C:\Windows\System32\svchost.exe
+      CommandLine: 'wscript.exe //B C:\Users\kim\AppData\Local\Backup\sync.vbs'
+  - name: installer script that shows its window
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\wscript.exe
+      ParentImage: C:\Windows\System32\msiexec.exe
+      CommandLine: 'wscript.exe "C:\Users\kim\AppData\Local\Vendor\welcome.vbs"'
+  - name: installer runs a JScript helper
+    origin: synthetic
+    event:
+      Image: C:\Windows\System32\wscript.exe
+      ParentImage: C:\Windows\System32\msiexec.exe
+      CommandLine: 'wscript.exe //B "C:\Users\kim\AppData\Local\Vendor\register.js"'
+  - name: installer starts another program with a similar command line
+    origin: synthetic
+    event:
+      Image: C:\Users\kim\AppData\Local\Vendor\runner.exe
+      ParentImage: C:\Windows\System32\msiexec.exe
+      CommandLine: 'runner.exe //B "C:\Users\kim\AppData\Local\Vendor\setup.vbs"'

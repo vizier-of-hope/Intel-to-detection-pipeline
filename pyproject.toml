@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intel-to-detection"
+version = "0.1.0"
+description = "Turns threat intel reports into Sigma detections, and refuses to ship what it cannot validate."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "PyYAML>=6",
+  # The matcher and the SQLite backend are the two engines every rule is executed on.
+  "pysigma>=2.5,<3",
+  "pysigma-backend-sqlite>=2.3,<3",
+  "pysigma-backend-splunk>=3.3,<4",
+  "pysigma-backend-elasticsearch>=2.3,<3",
+  # Scopes converted queries to the right Sysmon event ID.
+  "pysigma-pipeline-sysmon>=3.1,<4",
+  # Reference data shipped as packages, so IOC validation works offline.
+  "pymispwarninglists>=1.7",
+  "tldextract>=5.4",
+]
+
+[project.optional-dependencies]
+baseline = ["evtx>=0.18"]
+dev = ["pytest>=8", "evtx>=0.18", "ruff>=0.14"]
+
+[project.scripts]
+i2d = "i2d.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+i2d = ["data/*", "data/baseline/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP", "I"]
+ignore = ["B905"]

@@ -1,0 +1,36 @@
+title: Run Key Starts A VBScript From AppData In Batch Mode
+id: 5a1c6f0b-7c0d-4b0b-9a58-90c5d0a3f6e2
+status: experimental
+description: |
+  Detects a Run key value that starts wscript or cscript in silent batch mode on a script in the
+  user's local AppData folder, the persistence of the Node.js backdoor. Watching the registry
+  write instead of reg.exe also covers the same value written through an API.
+references:
+  - https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-18-ClickFix-pushes-malicious-MSI-for-Node_js-backdoor.txt
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.execution
+  - attack.t1059.005
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    # Sysmon logs HKCU as HKU\<SID>, so the hive cannot be part of the match.
+    TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Run\'
+    Details|contains|all:
+      - 'script'
+      - '//B'
+      - '.vbs'
+  location:
+    Details|contains:
+      - '\AppData\Local\'
+      # An unexpanded variable; Sysmon doubles the percent signs.
+      - '%LOCALAPPDATA%'
+  condition: selection and location
+falsepositives:
+  - Per-user applications that start a helper script at logon
+level: high

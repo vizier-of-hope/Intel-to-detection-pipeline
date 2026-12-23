@@ -1,0 +1,189 @@
+# Intel-to-detection harness
+
+Turns a threat intel report into Sigma detections, and refuses to ship what it cannot validate.
+
+It checks two things separately:
+
+- **The intel.** Every indicator in the report gets a verdict, with the reason. Only accepted indicators can
+  appear in a rule.
+- **The detection logic.** Every rule is run against malicious and benign events, on two independent engines
+  (three with a live Elasticsearch). It is then tested by breaking each of its conditions, and measured for
+  false positives on real logs from clean Windows machines (seven log types, about 620,000 distinct events).
+
+Rules may be written by you or by an AI agent. The harness treats them the same way: it judges the rule, not the
+author, and it contains no model calls of its own.
+
+## Quick start
+
+Needs Python 3.11 or later.
+
+```bash
+pip install -e '.[dev]'
+```
+
+```bash
+i2d run cases/2026-12-clickfix-nodejs --as-of 2026-12-23
+```
+
+The example is a real campaign: a ClickFix lure that installs a Node.js backdoor, published by Unit 42 on
+2026-12-18. Results go to `build/<case id>/`:
+
+| File | Content |
+| --- | --- |
+| `validation.md` | every check on every indicator and rule, for people |
+| `validation.json` | the same, for machines |
+| `indicators.csv` | indicators with verdict, expiry date and reason |
+| `validated/{sigma,splunk,elastic}/` | rules that passed everything |
+| `provisional/{sigma,splunk,elastic}/` | rules that failed nothing, but where some check could not run |
+
+Rejected rules are explained in `validation.md` and never written. The exit status is 0 if nothing was rejected, 1 if a
+rule or the report was, and 2 if the harness could not run.
+
+Leave out `--as-of` in daily use. It pins the date for the example, whose IP addresses expire on 2027-03-09.
+
+## How indicators are validated
+
+| Check | Catches |
+| --- | --- |
+| form | private and reserved addresses, truncated hashes, domains that cannot be registered |
+| assertion | things the report only mentions: its own citations, vendor names, file names, JA3 values, commit ids |
+| warninglist | public DNS, CDNs, popular sites, hashes of empty or common files ([MISP warninglists](https://github.com/MISP/misp-warninglists)) |
+| known-good | values that occur in the clean baseline |
+| age | infrastructure last seen too long ago |
+| corroboration | a weak source with nobody to confirm it, sources that disagree, and "confirmation" that merely repeats this report |
+
+The verdict follows the worst finding: **accepted**, **review** or **rejected**.
+
+An analyst settles an indicator in review by adding an entry to the case's `decisions.yml`. A decision cannot overrule
+an impossible value or one that is known to be harmless.
+
+```yaml
+- value: files.shared-hoster.com
+  verdict: accept          # or reject
+  analyst: kim
+  reason: Subdomain belongs to the attacker alone, confirmed in passive DNS
+```
+
+To compare against other sources, pass a CSV with `--feed` (columns `indicator,source,reference,verdict`, where the verdict
+is `malicious` or `benign`). `--online` also asks ThreatFox and VirusTotal, using `ABUSECH_AUTH_KEY` and
+`VT_API_KEY`. Reports marked above TLP:GREEN are never looked up online.
+
+## How detection logic is validated
+
+| Gate | A rule fails if |
+| --- | --- |
+| parse, lint | it is not valid Sigma, lacks metadata, or has a known logic flaw such as an unused selection |
+| attack | an ATT&CK tag does not exist, was retired, or does not fit the tactic (v20.1) |
+| compile | it does not convert to Splunk SPL and Elasticsearch ES\|QL |
+| grounding | it quotes something the report does not say, or uses an indicator that was not accepted |
+| telemetry | it reads a field that is never filled in real logs of that type, so it could never fire |
+| tests | it misses a malicious test event or fires on a benign one |
+| engines | the converted query and the original rule disagree on any event |
+| faults | one of its conditions can be forced true or false without any test noticing |
+| baseline | it fires on known-good activity more than its severity allows |
+| deployed | with `--elastic URL`: the deployed query returns anything but the malicious events |
+
+`faults` keeps the tests honest. A rule with a wrong or pointless condition can pass its own tests, but not this: every
+condition needs a malicious event that depends on it and a benign event that it excludes.
+
+A rule is **validated** if every gate ran and passed, **provisional** if a gate could not run (usually because there is
+no baseline for that log source), and **rejected** if any gate failed.
+
+## Adding a case
+
+```
+cases/<name>/
+  report.md               the intel
+  decisions.yml           optional analyst decisions
+  rules/<rule>.yml        behaviour rules, in Sigma
+  rules/<rule>.tests.yml  quotes and test events for each
+```
+
+`report.md` starts with front matter. The body is free text; keep indicators defanged, because that is how the
+harness tells them from ordinary links.
+
+```yaml
+---
+id: 2026-12-example
+title: What happened
+source: Who published it
+source_url: https://example.com/post
+reliability: B             # Admiralty grade of the source, A to F
+published: 2026-12-18
+observed: 2026-12-09       # optional: when the activity was last seen
+tlp: CLEAR
+attack:
+  - {id: T1204.004, name: Malicious Copy and Paste}
+---
+```
+
+1. Check the indicators: `i2d iocs cases/<name>/report.md`.
+2. Rules for the indicators are generated for you. Write rules for the behaviour, which outlasts them.
+3. Give each behaviour rule its tests, then `i2d run cases/<name> -v` until nothing fails. Failures say what is wrong,
+   for example `'CommandLine ~ *://*' stuck true (add a benign event that depends on it)`.
+
+```yaml
+evidence:                  # copied from the report, word for word, at least three words
+  - reg.exe adds a value named IndigoSepia
+positives:
+  - name: persistence from the report
+    origin: reconstructed  # or observed, transplant, synthetic
+    event: {Image: 'C:\Windows\System32\reg.exe', TargetObject: '...', Details: '...'}
+negatives:
+  - name: installer adds its own Run key
+    origin: observed
+    event: {...}
+```
+
+`origin` says how far to trust an event: `observed` is real telemetry, `reconstructed` follows from the report,
+`transplant` is a real event with only the indicator replaced, and `synthetic` is made up. Behaviour rules without an
+observed malicious event carry a warning. The harness takes `origin` at its word, so review it when someone else, or an
+agent, wrote the tests.
+
+## Fitting it to your environment
+
+**Build your own baseline.** The packaged one is clean lab machines, so it has none of your software. Export Sysmon
+logs from normal days and convert them:
+
+```bash
+pip install -e '.[baseline]'
+```
+
+```bash
+i2d baseline /path/to/evtx/ my-baseline/
+```
+
+```bash
+i2d run cases/2026-12-clickfix-nodejs --baseline my-baseline/
+```
+
+**Set your own limits.** Copy `src/i2d/data/policy.yaml` (maximum ages, minimum source grade, allowed false positives,
+warninglists) and pass it with `--policy`.
+
+**Test on a real Elasticsearch.** `--elastic URL` writes the test events to a temporary index, runs the deployed
+queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a test cluster.
+
+**Update ATT&CK** with `i2d attack enterprise-attack.json`, using MITRE's
+[STIX file](https://github.com/mitre-attack/attack-stix-data).
+
+## What "validated" does not mean
+
+- **It is not proof that the rule catches the attack.** Test events for new campaigns usually come from the
+  report, not from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
+- **It is not your false-positive rate.** That needs your own baseline.
+- Splunk queries are converted and checked for errors, but never executed on Splunk.
+- There is no packaged baseline for proxy or module-load logs, so rules for those are provisional at best.
+- The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
+  live services.
+- Only Windows/Sysmon rules get field mappings. Correlation rules are not supported.
+
+## Development
+
+```bash
+pytest
+```
+
+`tests/test_gates.py` takes one sound rule, breaks one thing at a time, and requires the responsible gate to object. To
+include the live test, set `I2D_TEST_ELASTIC` to an Elasticsearch URL.
+
+Third-party data and its licences are listed in [NOTICE.md](src/i2d/data/NOTICE.md).
