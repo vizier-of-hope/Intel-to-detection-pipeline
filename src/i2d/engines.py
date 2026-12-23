@@ -2,8 +2,8 @@
 
 * RuleLogic evaluates pySigma's native matcher atom by atom, which makes fault
   injection possible: force one condition and see whether any test notices.
-* SqliteEngine and ElasticEngine execute the *converted* query. A converted query
-  is what actually gets deployed, and conversion can change a rule's meaning.
+* SqliteEngine, ElasticEngine and sentinel.KustoEngine execute the *converted* query.
+  A converted query is what actually gets deployed, and conversion can change a rule's meaning.
 """
 
 from __future__ import annotations
@@ -27,6 +27,8 @@ from sigma.pipelines.elasticsearch import ecs_windows
 from sigma.pipelines.splunk import splunk_windows_pipeline
 from sigma.pipelines.sysmon import sysmon_pipeline
 from sigma.rule import SigmaRule
+
+from . import sentinel
 
 
 @dataclass(frozen=True)
@@ -151,7 +153,7 @@ class ElasticEngine:
         self.headers = {"Content-Type": "application/json"}
         if api_key:
             self.headers["Authorization"] = f"ApiKey {api_key}"
-        self.version = self._call("GET", "/")["version"]["number"]
+        self.name = f"Elasticsearch {self._call('GET', '/')['version']['number']}"
 
     def _call(self, method: str, path: str, body=None) -> dict:
         data = None
@@ -199,9 +201,15 @@ TARGETS = {
 }
 
 
+LANGUAGES = (*TARGETS, "sentinel")
+
+
 def convert(rule_yaml: str, target: str) -> list[str]:
+    rules = SigmaCollection.from_yaml(rule_yaml)
+    if target == "sentinel":
+        return [sentinel.convert(rule) for rule in rules.rules]
     backend, pipeline = TARGETS[target]
-    return backend(pipeline()).convert(SigmaCollection.from_yaml(rule_yaml))
+    return backend(pipeline()).convert(rules)
 
 
 def _elastic_types(documents: list[dict]) -> dict:

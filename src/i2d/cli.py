@@ -12,9 +12,10 @@ from pathlib import Path
 
 import yaml
 
-from . import attack, baseline, corroborate, pipeline, render, report
+from . import attack, baseline, corroborate, expiry, pipeline, render, report
 from .engines import ElasticEngine
 from .models import Status
+from .sentinel import KustoEngine
 
 MARK = {Status.PASS: "pass", Status.WARN: "WARN", Status.FAIL: "FAIL", Status.SKIP: "skip"}
 
@@ -28,7 +29,8 @@ def _known_good(args) -> baseline.Baseline:
 
 def _run(args) -> int:
     policy, known_good = pipeline.load_policy(args.policy), _known_good(args)
-    elastic = ElasticEngine(args.elastic, os.environ.get("ELASTIC_API_KEY")) if args.elastic else None
+    live = [ElasticEngine(args.elastic, os.environ.get("ELASTIC_API_KEY"))] if args.elastic else []
+    live += [KustoEngine(args.kusto)] if args.kusto else []
     ok = True
     for case in args.case:
         result = pipeline.run_case(
@@ -38,7 +40,7 @@ def _run(args) -> int:
             baseline=known_good,
             feeds=args.feed,
             online=args.online,
-            elastic=elastic,
+            live=live,
         )
         target = render.write(result, args.out)
         ok &= result.ok
@@ -72,6 +74,13 @@ def _iocs(args) -> int:
     return 0 if all(c.status is not Status.FAIL for c in claims) else 1
 
 
+def _expiring(args) -> int:
+    policy, known_good, today = pipeline.load_policy(args.policy), _known_good(args), args.as_of or date.today()
+    found = {case: expiry.due(case, today, args.within, policy, known_good) for case in args.case}
+    print(expiry.markdown({case: due for case, due in found.items() if due}, today, args.within))
+    return 1 if any(found.values()) else 0
+
+
 def _attack(args) -> int:
     index = attack.build_index(args.stix)
     attack.INDEX.write_text(json.dumps(index, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -100,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("case", type=Path, nargs="+")
     p.add_argument("--out", type=Path, default=Path("build"))
     p.add_argument("--elastic", metavar="URL", help="also execute deployed queries on this Elasticsearch")
+    p.add_argument("--kusto", metavar="URL", help="also execute Sentinel's queries on this Kusto engine")
     p.add_argument("-v", "--verbose", action="store_true", help="show passing gates too")
     common(p)
     p.set_defaults(run=_run)
@@ -108,6 +118,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("report", type=Path)
     common(p)
     p.set_defaults(run=_iocs)
+
+    p = commands.add_parser(
+        "expiring", help="list the indicators that have expired or soon will (exit status 1 if any)"
+    )
+    p.add_argument("case", type=Path, nargs="+")
+    p.add_argument("--within", type=int, default=30, metavar="DAYS", help="how far to look ahead (default: 30)")
+    p.add_argument("--as-of", type=date.fromisoformat, metavar="DATE", help="check as of this day (default: today)")
+    p.add_argument("--policy", type=Path, help="policy file (default: the packaged one)")
+    p.add_argument("--baseline", type=Path, help="known-good telemetry (default: the packaged goodware logs)")
+    p.set_defaults(run=_expiring)
 
     p = commands.add_parser("attack", help="rebuild the ATT&CK index from MITRE's enterprise-attack.json")
     p.add_argument("stix", type=Path)

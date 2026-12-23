@@ -53,6 +53,7 @@ def test_run_writes_validated_rules_and_the_evidence(case, run, tmp_path):
     assert {p.name for p in (out / "validated" / "sigma").iterdir()} == {"certutil.yml", "ioc_dns_query.yml"}
     assert (out / "validated" / "splunk" / "certutil.spl").read_text().count("certutil.exe") == 1
     assert (out / "validated" / "elastic" / "certutil.esql").exists()
+    assert "certutil.exe" in (out / "validated" / "sentinel" / "certutil.kql").read_text()
     assert {p.name for p in (out / "provisional" / "sigma").iterdir()} == {"ioc_proxy_url.yml"}
     with open(out / "indicators.csv") as f:
         verdicts = {row["value"]: row["verdict"] for row in csv.DictReader(f)}
@@ -214,24 +215,29 @@ def test_baseline_can_be_built_and_read_back(tmp_path, monkeypatch):
         module.build(tmp_path / "out", tmp_path / "x")
 
 
-@pytest.mark.skipif("I2D_TEST_ELASTIC" not in os.environ, reason="set I2D_TEST_ELASTIC to an Elasticsearch URL")
-def test_deployed_queries_work_on_a_live_elasticsearch(case, baseline, monkeypatch):
-    from i2d import engines
-    from i2d.engines import ElasticEngine
+@pytest.mark.parametrize("name", ["ELASTIC", "KUSTO"])
+def test_deployed_queries_work_on_a_live_engine(case, baseline, monkeypatch, name):
+    from i2d import engines, sentinel
 
-    elastic = ElasticEngine(os.environ["I2D_TEST_ELASTIC"], os.environ.get("ELASTIC_API_KEY"))
+    if not (url := os.environ.get(f"I2D_TEST_{name}")):
+        pytest.skip(f"set I2D_TEST_{name} to the address of a test engine")
+    if name == "ELASTIC":
+        engine = engines.ElasticEngine(url, os.environ.get("ELASTIC_API_KEY"))
+    else:
+        engine = sentinel.KustoEngine(url)
 
     def deployed(directory):
-        rules = pipeline.run_case(directory, as_of=AS_OF, baseline=baseline, elastic=elastic).rules
+        rules = pipeline.run_case(directory, as_of=AS_OF, baseline=baseline, live=[engine]).rules
         return {r.path: next(g.status for g in r.gates if g.check == "deployed") for r in rules}
 
     assert set(deployed(CASE).values()) == {"pass"}
     dll = f"{BODY}- SHA256: {sha256(b'dll').hexdigest()} - loader.dll\n"  # the baseline has no image_load events
     results = deployed(case(body=dll, rules={"r": (RULE, TESTS)}))
     assert {"ioc_image_load.yml", "r.yml"} < set(results) and set(results.values()) == {"pass"}
-    # Without the Sysmon pipeline the query searches every event type, and the gate says so.
-    unscoped = (engines.ESQLBackend, engines.ecs_windows)
-    monkeypatch.setitem(engines.TARGETS, "elastic", unscoped)
+    # A query that searches every event type is wrong, and the gate says so.
+    monkeypatch.setitem(engines.TARGETS, "elastic", (engines.ESQLBackend, engines.ecs_windows))
+    scoped = sentinel.convert
+    monkeypatch.setattr(sentinel, "convert", lambda rule: scoped(rule).replace("EventID == 1", "EventID > 0"))
     assert deployed(case(rules={"r": (RULE, TESTS)}))["r.yml"] == "fail"
 
 

@@ -10,7 +10,7 @@ tests       it fires on every malicious event and on no benign one
 engines     the converted query gives the same answers as the rule
 faults      breaking any single condition is noticed by a test
 baseline    it stays quiet on real known-good activity
-deployed    (optional) the deployed query works on a live Elasticsearch
+deployed    (optional) the deployed query works on a live Elasticsearch or Kusto engine
 """
 
 from __future__ import annotations
@@ -28,11 +28,12 @@ from sigma.validation import SigmaValidator
 
 from . import attack
 from .baseline import VOLATILE, Baseline
-from .engines import TARGETS, ElasticEngine, RuleLogic, SqliteEngine, convert
+from .engines import LANGUAGES, ElasticEngine, RuleLogic, SqliteEngine, convert
 from .extract import refang, scan_line, url_host
 from .indicators import _FILE_TLDS
 from .models import Indicator, RuleResult, Status, Verdict
 from .report import Report
+from .sentinel import KustoEngine, Unsupported
 
 PASS, WARN, FAIL, SKIP = Status.PASS, Status.WARN, Status.FAIL, Status.SKIP
 
@@ -60,7 +61,7 @@ class Context:
     indicators: list[Indicator]
     baseline: Baseline
     policy: dict
-    elastic: ElasticEngine | None = None
+    live: tuple[ElasticEngine | KustoEngine, ...] = ()  # engines to execute deployed queries on
 
     def baseline_sqlite(self, category: str) -> SqliteEngine:
         tables = self.baseline.tables  # kept there so that cases run together share them
@@ -95,8 +96,8 @@ def check(source: str, tests: dict, path: str, kind: str, ctx: Context) -> RuleR
     if (cases := _gate_tests(result, logic, tests)) is not None:
         _gate_engines(result, logic, source, cases, known_good, category, ctx)
         _gate_faults(result, logic, cases)
-        if ctx.elastic:
-            _gate_deployed(result, source, cases, category, ctx.elastic)
+        for engine in ctx.live:
+            _gate_deployed(result, source, cases, category, engine)
     _gate_baseline(result, logic, rule, known_good, category, ctx)
     return result
 
@@ -196,19 +197,22 @@ def _gate_grounding(result: RuleResult, source: str, logic: RuleLogic, tests: di
 
 
 def _gate_compile(result: RuleResult, rule: SigmaRule, source: str) -> None:
-    errors = []
-    for target in TARGETS:
+    errors, missing = [], ""
+    for target in LANGUAGES:
         try:
             result.queries[target] = "\n\n".join(convert(source, target))
+        except Unsupported as reason:
+            missing = f"; no query for {target}: {reason}"
         except Exception as error:
             errors.append(f"{target}: {error}")
     if errors:
         result.add("compile", FAIL, _some(errors))
     elif rule.logsource.product != "windows":
+        mapped = "" if missing else " except for sentinel"
         result.add("compile", WARN, f"converts to {', '.join(result.queries)}, but field names are not mapped "
-                                    "for this log source: adapt them to your schema")  # fmt: skip
+                                    f"for this log source{mapped}: adapt them to your schema{missing}")  # fmt: skip
     else:
-        result.add("compile", PASS, f"converts to {', '.join(result.queries)}")
+        result.add("compile", WARN if missing else PASS, f"converts to {', '.join(result.queries)}{missing}")
 
 
 def _gate_telemetry(result: RuleResult, logic: RuleLogic, category: str | None, ctx: Context) -> None:
@@ -331,25 +335,28 @@ def _gate_baseline(
         result.add("baseline", PASS, detail)
 
 
-def _gate_deployed(result: RuleResult, source: str, cases: list, category: str | None, elastic: ElasticEngine) -> None:
+def _gate_deployed(result: RuleResult, source: str, cases: list, category: str | None, engine) -> None:
     from .baseline import SYSMON
 
     # The same events logged under another event ID must not match: that would mean
     # the deployed query is not restricted to the rule's log source.
     decoy_of = {"process_creation": "file_event"}.get(category, "process_creation")
     try:
-        hits = elastic.run(source, [e for _, e in cases])
+        hits = engine.run(source, [e for _, e in cases])
         wrong = hits ^ {i for i, (expected, _) in enumerate(cases) if expected}
         leaked = (
-            elastic.run(source, [e for _, e in cases], event_id=next(k for k, v in SYSMON.items() if v == decoy_of))
+            engine.run(source, [e for _, e in cases], event_id=next(k for k, v in SYSMON.items() if v == decoy_of))
             if category in SYSMON.values()
             else set()
         )
+    except Unsupported as reason:
+        result.add("deployed", SKIP, f"{engine.name}: {reason}")
+        return
     except Exception as error:
-        result.add("deployed", FAIL, f"Elasticsearch {elastic.version}: {error}")
+        result.add("deployed", FAIL, f"{engine.name}: {error}")
         return
     if wrong or leaked:
-        result.add("deployed", FAIL, f"Elasticsearch {elastic.version}: wrong on {len(wrong)} test events, "
+        result.add("deployed", FAIL, f"{engine.name}: wrong on {len(wrong)} test events, "
                                      f"matches {len(leaked)} events of another type")  # fmt: skip
     else:
-        result.add("deployed", PASS, f"Elasticsearch {elastic.version} returns exactly the malicious test events")
+        result.add("deployed", PASS, f"{engine.name} returns exactly the malicious test events")

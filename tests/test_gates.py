@@ -112,6 +112,13 @@ def test_sound_rule_is_validated(check):
     assert '`event.code`=="1"' in result.queries["elastic"]
 
 
+def test_a_log_that_sentinel_has_no_table_for_gets_no_query(check):
+    result = check(changed("logsource", {"product": "zeek", "service": "http"}))
+    assert set(result.queries) == {"splunk", "elastic"}
+    assert "no query for sentinel: no standard table for zeek/http" in detail(result, "compile")
+    assert "compile" not in failed(result)
+
+
 @pytest.mark.parametrize(
     "source",
     ["", "just text", "title: [", "title: x\nid: y", yaml.safe_dump(RULE) + "---\n" + yaml.safe_dump(RULE)],

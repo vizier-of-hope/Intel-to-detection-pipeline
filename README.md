@@ -7,7 +7,7 @@ It checks two things separately:
 - **The intel.** Every indicator in the report gets a verdict, with the reason. Only accepted indicators can
   appear in a rule.
 - **The detection logic.** Every rule is run against malicious and benign events, on two independent engines
-  (three with a live Elasticsearch). It is then tested by breaking each of its conditions, and measured for
+  (four with a live Elasticsearch and Kusto). It is then tested by breaking each of its conditions, and measured for
   false positives on real logs from clean Windows machines (seven log types, about 620,000 distinct events).
 
 Rules may be written by you or by an AI agent. The harness treats them the same way: it judges the rule, not the
@@ -33,8 +33,8 @@ id>/`:
 | `validation.md` | every check on every indicator and rule, for people |
 | `validation.json` | the same, for machines |
 | `indicators.csv` | indicators with verdict, expiry date and reason |
-| `validated/{sigma,splunk,elastic}/` | rules that passed everything |
-| `provisional/{sigma,splunk,elastic}/` | rules that failed nothing, but where some check could not run |
+| `validated/{sigma,splunk,elastic,sentinel}/` | rules that passed everything |
+| `provisional/{sigma,splunk,elastic,sentinel}/` | rules that failed nothing, but where some check could not run |
 
 Rejected rules are explained in `validation.md` and never written. The exit status is 0 if nothing was rejected, 1 if a
 rule or the report was, and 2 if the harness could not run.
@@ -120,20 +120,31 @@ To compare against other sources, pass a CSV with `--feed`, or put it in the cas
 `indicator,source,reference,verdict`, where the verdict is `malicious` or `benign`). `--online` also asks ThreatFox and
 VirusTotal, using `ABUSECH_AUTH_KEY` and `VT_API_KEY`. Reports marked above TLP:GREEN are never looked up online.
 
+### When indicators expire
+
+```bash
+i2d expiring cases/*
+```
+
+lists the indicators that are past their age limit or will be within 30 days (`--within DAYS`), and the rules that use
+them. The workflow `expiry.yml` does this every Monday and keeps the list in a GitHub issue: it opens one, comments when
+the list changes, and closes it when nothing is left. GitHub stops scheduled workflows after 60 days without activity in
+the repository, and tells you by email.
+
 ## How detection logic is validated
 
 | Gate | A rule fails if |
 | --- | --- |
 | parse, lint | it is not valid Sigma, lacks metadata, or has a known logic flaw such as an unused selection |
 | attack | an ATT&CK tag does not exist, was retired, or does not fit the tactic (v20.1) |
-| compile | it does not convert to Splunk SPL and Elasticsearch ES\|QL |
+| compile | it does not convert to Splunk SPL, Elasticsearch ES\|QL and, if Sentinel has a table for that log, KQL |
 | grounding | it quotes something the report does not say, or uses an indicator that was not accepted |
 | telemetry | it reads a field that is never filled in real logs of that type, so it could never fire |
 | tests | it misses a malicious test event or fires on a benign one |
 | engines | the converted query and the original rule disagree on any event |
 | faults | one of its conditions can be forced true or false without any test noticing |
 | baseline | it fires on known-good activity more than its severity allows |
-| deployed | with `--elastic URL`: the deployed query returns anything but the malicious events |
+| deployed | with `--elastic URL` or `--kusto URL`: the deployed query returns anything but the malicious events |
 
 `faults` keeps the tests honest. A rule with a wrong or pointless condition can pass its own tests, but not this: every
 condition needs a malicious event that depends on it and a benign event that it excludes.
@@ -223,6 +234,35 @@ warninglists) and pass it with `--policy`.
 **Test on a real Elasticsearch.** `--elastic URL` writes the test events to a temporary index, runs the deployed
 queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a test cluster.
 
+**Use Microsoft Sentinel.** The queries in `sentinel/` read these tables:
+
+| Log | Table |
+| --- | --- |
+| Sysmon and PowerShell on Windows | `Event`, `WindowsEvent` |
+| Sysmon for Linux | `Syslog` |
+| Windows Security log | `SecurityEvent` |
+| Entra ID sign-ins | `SigninLogs`, `AADNonInteractiveUserSignInLogs`, `AADServicePrincipalSignInLogs` |
+| Proxy, DNS | Microsoft's parsers `_Im_WebSession`, `_Im_Dns` |
+| Web server | `W3CIISLog`, so IIS only |
+| AWS CloudTrail, GitHub audit log | `AWSCloudTrail`, `GitHubAuditLogsV2_CL`, `GitHubAuditLogsV3_CL` |
+
+They set no time range, because the analytics rule you paste them into does. They do not read the tables of Defender for
+Endpoint (`DeviceProcessEvents` and the like), which record different fields than Sysmon.
+
+**Test on a real Kusto engine**, the one behind Sentinel. Microsoft's free
+[emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-overview) is enough. `ACCEPT_EULA=Y`
+accepts its licence:
+
+```bash
+docker run -d -p 127.0.0.1:8080:8080 -e ACCEPT_EULA=Y mcr.microsoft.com/azuredataexplorer/kustainer-linux
+```
+
+```bash
+i2d run cases/* --as-of 2026-12-23 --kusto http://localhost:8080
+```
+
+The test events travel inside the query, in the layout of Sentinel's tables. Nothing is stored on the engine.
+
 **Update ATT&CK** with `i2d attack enterprise-attack.json`, using MITRE's
 [STIX file](https://github.com/mitre-attack/attack-stix-data).
 
@@ -232,11 +272,13 @@ queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a tes
   from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
 - **It is not your false-positive rate.** That needs your own baseline.
 - Splunk queries are converted and checked for errors, but never executed on Splunk.
+- Sentinel queries run on a real Kusto engine, but on made-up rows in the layout Microsoft publishes, not in a real
+  workspace.
 - There is no packaged baseline for Linux, web server, GitHub, cloud, proxy, module-load, PowerShell script or Security
   logs, so rules for those are provisional at best.
 - The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
   live services.
-- Only Windows/Sysmon rules get field mappings. Correlation rules are not supported.
+- For Splunk and Elasticsearch, only Windows/Sysmon rules get field mappings. Correlation rules are not supported.
 
 ## Development
 

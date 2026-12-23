@@ -94,13 +94,13 @@ def run_case(
     baseline: Baseline | None = None,
     feeds: list[Path] = (),
     online: bool = False,
-    elastic: gates.ElasticEngine | None = None,
+    live: tuple = (),
 ) -> CaseResult:
     case, policy = Path(case), policy or load_policy()
     as_of, baseline = as_of or date.today(), baseline or Baseline()
     source = report.load(case / "report.md")
     claims = report.validate(source, as_of)
-    engines = ["pySigma native matcher", "SQLite"] + ([f"Elasticsearch {elastic.version}"] if elastic else [])
+    engines = ["pySigma native matcher", "SQLite", *(engine.name for engine in live)]
     if any(
         f.status is Status.FAIL and f.check in ("metadata", "id", "dates", "tlp", "reliability", "platform")
         for f in claims
@@ -113,7 +113,7 @@ def run_case(
         sources += corroborate.online_sources(source, policy["indicators"]["max_tlp_for_online_lookup"])
     found = validate_indicators(source, policy, as_of, sources, baseline, case)
 
-    context = gates.Context(source, found, baseline, policy, elastic)
+    context = gates.Context(source, found, baseline, policy, tuple(live))
     rules = [
         gates.check(text, tests, f"{stem}.yml", "indicator", context)
         for stem, text, tests in generate.build(found, source, baseline)

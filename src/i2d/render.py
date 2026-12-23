@@ -13,7 +13,7 @@ from .models import Indicator, Outcome, Status, Verdict
 from .pipeline import CaseResult
 from .report import ID
 
-SUFFIX = {"splunk": "spl", "elastic": "esql"}
+SUFFIX = {"splunk": "spl", "elastic": "esql", "sentinel": "kql"}
 
 
 def defang(ind: Indicator) -> str:

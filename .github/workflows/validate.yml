@@ -22,6 +22,12 @@ jobs:
           --health-cmd "curl -fs localhost:9200/_cluster/health"
           --health-interval 5s
           --health-retries 30
+      # The engine behind Sentinel. The owner of this repository has accepted Microsoft's licence for it.
+      kusto:
+        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux:2026.12.23.1044-2651-402f2ac-master
+        env:
+          ACCEPT_EULA: "Y"
+        ports: ["8080:8080"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -31,10 +37,15 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e '.[dev]'
       - run: ruff check . && ruff format --check .
+      - name: Wait for Kusto
+        run: >-
+          timeout 120 sh -c 'until curl -fs -o /dev/null -H "Content-Type: application/json"
+          -d "{\"db\": \"NetDefaultDB\", \"csl\": \"print 1\"}" localhost:8080/v1/rest/query; do sleep 2; done'
       - run: pytest
         env:
           I2D_TEST_ELASTIC: http://localhost:9200
+          I2D_TEST_KUSTO: http://localhost:8080
       # The date is pinned because indicators expire.
-      - run: i2d run cases/* --as-of 2026-12-23 --elastic http://localhost:9200
+      - run: i2d run cases/* --as-of 2026-12-23 --elastic http://localhost:9200 --kusto http://localhost:8080
       - run: cat build/*/validation.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
