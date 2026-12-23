@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from i2d.corroborate import FeedFile
 from i2d.baseline import Baseline
+from i2d.corroborate import FeedFile
 from i2d.models import Verdict
 
 SHA = "02b2d470e1bd063d57603501d393c77ea8c5a4d3d68c974a13181d84798e3d1c"
