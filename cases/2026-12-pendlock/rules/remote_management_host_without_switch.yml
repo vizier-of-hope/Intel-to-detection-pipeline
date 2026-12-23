@@ -1,0 +1,26 @@
+title: Windows Remote Management Host Started Without Its Switch
+id: 101b5323-f320-53e3-a3d8-8b0c339b61ff
+status: experimental
+description: |
+  Detects wsmprovhost.exe without -Embedding, the switch Windows always gives it. Pendlock was found
+  inside such a process.
+references:
+  - https://www.bitdefender.com/en-us/blog/businessinsights/pendlock-rust-implant-malware-research
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.stealth
+  - attack.privilege-escalation
+  - attack.t1055
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\wsmprovhost.exe'
+  filter_switch:
+    CommandLine|contains: '-Embedding'
+  condition: selection and not filter_switch
+falsepositives:
+  - Unknown
+level: high

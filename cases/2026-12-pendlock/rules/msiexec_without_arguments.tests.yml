@@ -1,0 +1,34 @@
+evidence:
+  - 'The payload is put into a new msiexec.exe process that was started only for that purpose'
+positives:
+  - name: plain path
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      ParentImage: 'C:\Users\Public\kcinst.exe'
+      CommandLine: 'C:\Windows\System32\msiexec.exe'
+  - name: path in quotes
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\msiexec.exe'
+      ParentImage: 'C:\Users\Public\kcinst.exe'
+      CommandLine: '"C:\Windows\System32\msiexec.exe"'
+negatives:
+  - name: a real installation
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\SysWOW64\msiexec.exe'
+      ParentImage: 'C:\Users\User\AppData\Local\Temp\OpenOffice 4.1.14 (en-US) Installation Files\setup.exe'
+      CommandLine: 'C:\Windows\SysWOW64\\msiexec.exe  SETUP_USED=1 /I "C:\Users\User\AppData\Local\Temp\OpenOffice 4.1.14 (en-US) Installation Files\openoffice4114.msi" /qr '
+  - name: someone looks for the file
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\where.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'where msiexec.exe'
+  - name: someone looks for it in quotes
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\where.exe'
+      ParentImage: 'C:\Windows\System32\cmd.exe'
+      CommandLine: 'where "msiexec.exe"'

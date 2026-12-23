@@ -5,7 +5,7 @@ description: |
   Detects pipes named svchost_, opsmanager_ or MSI_DU_ plus random characters. Needs Sysmon events 17
   and 18.
 references:
-  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
+  - https://www.bitdefender.com/en-us/blog/businessinsights/pendlock-rust-implant-malware-research
 author: i2d
 date: 2026-12-23
 tags:

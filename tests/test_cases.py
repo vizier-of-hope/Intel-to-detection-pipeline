@@ -52,6 +52,7 @@ NOT_ACCEPTED = {
     },
     "2026-12-olympic-rat": set(),
     "2026-12-pendlock": {"13.250.45.121"},  # an address of Amazon's cloud
+    "2026-12-redis-ci-secrets": set(),
     "2026-12-remus-issue-replies": set(),
     "2026-12-rust-llm-stealer": {"api.groq.com", "api.telegram.org"},
     "2026-12-spectral-llm-agent": {"api.groq.com"},
@@ -68,6 +69,9 @@ NOT_ACCEPTED = {
     "2026-12-xise-rat": {"33bbf5a.cat"},  # an image file
 }  # fmt: skip
 
+# Their sources describe what happens in the logs and name no attacker infrastructure.
+BEHAVIOUR_ONLY = {"2026-12-iis2bleed", "2026-12-redis-ci-secrets"}
+
 
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.name)
 def test_case_indicators(case):
@@ -76,8 +80,7 @@ def test_case_indicators(case):
     assert [f for f in report.validate(source, AS_OF) if f.status is Status.FAIL] == []
     found = pipeline.validate_indicators(source, pipeline.load_policy(), AS_OF, [], None, case)
     assert {i.value for i in found if i.verdict is not Verdict.ACCEPTED} == NOT_ACCEPTED[case.name]
-    # Elastic describes how IIS2Bleed shows in logs and names no attacker.
-    assert any(i.verdict is Verdict.ACCEPTED for i in found) or case.name == "2026-12-iis2bleed"
+    assert any(i.verdict is Verdict.ACCEPTED for i in found) == (case.name not in BEHAVIOUR_ONLY)
 
 
 def test_other_publishers_confirm_nemesiis_indicators():

@@ -25,7 +25,8 @@ pip install -e '.[dev]'
 i2d run cases/* --as-of 2026-12-23
 ```
 
-That validates the 29 cases below, all real attacks or malware. It takes about a minute. Results go to `build/<case id>/`:
+That validates the 30 cases below, all real attacks or malware. It takes about a minute. Results go to `build/<case
+id>/`:
 
 | File | Content |
 | --- | --- |
@@ -64,7 +65,8 @@ Leave out `--as-of` in daily use. It pins the date for the examples, whose IP ad
 | `2026-12-mssql-writepage` | SQL Server password guessing, DLL written through the database | programs in `MSSQL\DATA`, downloads through xp_cmdshell, fake Defender names |
 | `2026-12-nemesiis` | NemesIIS, mass exploitation of IIS for ransomware, mining and remote access | IIS starting shells and download tools, fake svchost names, backdoor accounts |
 | `2026-12-olympic-rat` | Fake German tax portal, loader hidden in the browser cache, Olympic RAT | Explorer starting PowerShell with character codes, fake compilers in the user profile |
-| `2026-12-pendlock` | Pendlock, a Rust implant that only unlocks for its victim | its temporary services, batch files, log files and named pipes |
+| `2026-12-pendlock` | Pendlock, a Rust implant that only unlocks for its victim | programs that services start in the public folder, system processes without their usual switches, its log files and pipes |
+| `2026-12-redis-ci-secrets` | Stolen GitHub tokens, workflows that print Redis's build secrets | workflow run on a branch named after a secret audit |
 | `2026-12-remus-issue-replies` | Fake fixes in replies to bug reports, RemusStealer | PowerShell that assembles a download address, programs in the Windows cache |
 | `2026-12-rust-llm-stealer` | Stealer that lets a language model send wallets to Telegram | none: the source gives a hash only |
 | `2026-12-spectral-llm-agent` | Spectral, malware that asks a language model for commands | its Run values, fake svchost starting PowerShell |
@@ -75,12 +77,13 @@ Leave out `--as-of` in daily use. It pins the date for the examples, whose IP ad
 | `2026-12-xise-rat` | Disk image, XiSe RAT, ManageEngine agent run by the attacker | CMSTPLUA bypass, Run key to the public folder, agent installed with a transform file |
 
 The sources are Palo Alto Networks Unit 42 (24 cases), Bitdefender (NemesIIS and Pendlock), Microsoft (DEUTZ), Elastic
-(IIS2Bleed) and Sophos (PHP2Shell). Three cases carry a `sightings.csv` with what other publishers say about the same indicators. For PHP2Shell, neither Sophos nor Arctic Wolf
-could confirm a successful attack, so that case describes attempts. All its rules, and those for ARTEX and IIS2Bleed, are
-provisional: there is no clean Linux or web server log to measure them on.
+(IIS2Bleed), Redis and Sophos (PHP2Shell). Three cases carry a `sightings.csv` with what other publishers say about the
+same indicators. For PHP2Shell, neither Sophos nor Arctic Wolf could confirm a successful attack, so that case describes
+attempts. All its rules, and those for ARTEX, IIS2Bleed and Redis, are provisional: there is no clean Linux, web server
+or GitHub log to measure them on.
 
-Some indicators in these cases are left in review on purpose, for example an attacker's server on shared Azure hosting and
-C2 addresses last seen between May and August. They need a decision from someone on your team.
+Some indicators in these cases are left in review on purpose, for example an attacker's server on shared Azure hosting
+and C2 addresses last seen between May and August. They need a decision from someone on your team.
 
 ## How indicators are validated
 
@@ -105,9 +108,9 @@ an impossible value or one that is known to be harmless.
   reason: Subdomain belongs to the attacker alone, confirmed in passive DNS
 ```
 
-To compare against other sources, pass a CSV with `--feed`, or put it in the case as `sightings.csv` (columns `indicator,source,reference,verdict`, where the verdict
-is `malicious` or `benign`). `--online` also asks ThreatFox and VirusTotal, using `ABUSECH_AUTH_KEY` and
-`VT_API_KEY`. Reports marked above TLP:GREEN are never looked up online.
+To compare against other sources, pass a CSV with `--feed`, or put it in the case as `sightings.csv` (columns
+`indicator,source,reference,verdict`, where the verdict is `malicious` or `benign`). `--online` also asks ThreatFox and
+VirusTotal, using `ABUSECH_AUTH_KEY` and `VT_API_KEY`. Reports marked above TLP:GREEN are never looked up online.
 
 ## How detection logic is validated
 
@@ -214,12 +217,12 @@ queries, and deletes the index. Set `ELASTIC_API_KEY` if it needs one. Use a tes
 
 ## What "validated" does not mean
 
-- **It is not proof that the rule catches the attack.** Test events for new campaigns usually come from the
-  report, not from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
+- **It is not proof that the rule catches the attack.** Test events for new campaigns usually come from the report, not
+  from a recording. If the report is wrong, so are they. Replay the attack in a lab when you can.
 - **It is not your false-positive rate.** That needs your own baseline.
 - Splunk queries are converted and checked for errors, but never executed on Splunk.
-- There is no packaged baseline for Linux, web server, proxy, module-load, PowerShell script or Security logs, so rules for
-  those are provisional at best.
+- There is no packaged baseline for Linux, web server, GitHub, proxy, module-load, PowerShell script or Security logs,
+  so rules for those are provisional at best.
 - The ThreatFox and VirusTotal lookups are tested against stand-ins that return the documented formats, not against the
   live services.
 - Only Windows/Sysmon rules get field mappings. Correlation rules are not supported.

@@ -1,0 +1,22 @@
+evidence:
+  - 'Windows starts it with the switch -Embedding. Here it ran without that switch'
+positives:
+  - name: process from the report
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\wsmprovhost.exe'
+      ParentImage: 'C:\Program Files\TCacheGen_x64.exe'
+      CommandLine: 'C:\Windows\System32\wsmprovhost.exe'
+negatives:
+  - name: the real one
+    origin: observed # packaged baseline
+    event:
+      Image: 'C:\Windows\System32\wsmprovhost.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'C:\Windows\system32\wsmprovhost.exe -Embedding'
+  - name: another program without the switch
+    origin: synthetic
+    event:
+      Image: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      ParentImage: 'C:\Windows\System32\svchost.exe'
+      CommandLine: 'wmiprvse.exe -secured'

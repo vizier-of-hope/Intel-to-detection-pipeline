@@ -2,11 +2,12 @@
 id: 2026-12-pendlock
 title: Pendlock, a Rust implant that only unlocks on its victim's computer
 source: Bitdefender
-source_url: https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
+source_url: https://www.bitdefender.com/en-us/blog/businessinsights/pendlock-rust-implant-malware-research
 references:
-  - https://www.bitdefender.com/en-us/blog/businessinsights/pendlock-rust-implant-malware-research
+  - https://github.com/bitdefender/malware-ioc/blob/master/2026_12-pendlock-iocs.csv
 reliability: B
 published: 2026-12-15
+observed: 2026-10-23
 tlp: CLEAR
 attack:
   - {id: T1480.001, name: Environmental Keying}
@@ -21,29 +22,38 @@ attack:
 
 # Summary
 
-Analyst's summary of the indicator list that Bitdefender published with its article on Pendlock.
-The facts are theirs, the wording is ours. The article itself could not be read from here, so this
-report only states what the list says.
+Analyst's summary of Bitdefender's article and indicator list. The facts are theirs, the wording
+is ours.
 
-Pendlock is an implant written in Rust. Bitdefender found it at victims in the UK and in Italy,
-together with a similar tool named OpsAgent and a Linux trojan named Orion.
+Pendlock is an implant written in Rust. Bitdefender found it at one victim in the UK and one in
+Italy. Its server only hands out the implant once the operator has approved the computer, and each
+copy is locked to that computer. OpsAgent is an older C++ tool with the same design, and Orion is
+a Linux trojan that used the same page for its C2 addresses.
 
-# What the list describes
+In the UK, security software blocked every attempt between 2026-10-13 and 2026-10-23, so steps 2
+and 3 were reconstructed from the files. In Italy the implant ran on two computers in September.
 
-1. A Windows service starts C:\Users\Public\kcinst.exe, which loads kcinst32.dll from the same
-   folder. The DLL only decrypts its payload on a computer with the expected program name or
-   Active Directory domain.
-2. To become SYSTEM, Pendlock creates a temporary service named T9Svc plus eight hexadecimal
+# Attack chain
+
+1. In the UK the commands came from an internal backup server. The service manager starts
+   cmd.exe /c start C:\Users\Public\kcinst.exe as SYSTEM.
+2. kcinst.exe loads kcinst32.dll from the same folder. The DLL only decrypts its payload on a
+   computer with the expected program name or Active Directory domain.
+3. The payload is put into a new msiexec.exe process that was started only for that purpose.
+4. In Italy the implant ran inside wsmprovhost.exe, the host process of Windows Remote
+   Management. Windows starts it with the switch -Embedding. Here it ran without that switch, as
+   SYSTEM.
+5. To become SYSTEM, Pendlock creates a temporary service named T9Svc plus eight hexadecimal
    characters. OpsAgent names its service OpsTemp plus four digits.
-3. That service runs a batch file: C:\Users\Public plus eight hexadecimal characters for
+6. That service runs a batch file: C:\Users\Public plus eight hexadecimal characters for
    Pendlock, or C:\Users\Public\Documents\ops_ plus four digits for OpsAgent. It connects back
    through a named pipe called svchost_ or opsmanager_ plus eight characters.
-4. Pendlock keeps keystrokes and clipboard text in files named container- in the folder
+7. Pendlock keeps keystrokes and clipboard text in files named container- in the folder
    INetCache\IE, and its state in files named crl- in Microsoft\Crypto\RSA\MachineCache.
-5. Other pipes carry the output of programs it runs in memory, for example MSI_DU_ plus 16
+8. Other pipes carry the output of programs it runs in memory, for example MSI_DU_ plus 16
    hexadecimal characters for screenshots.
-6. Its web traffic poses as a cloud library with the User-Agent WorkspaceCloud-SDK/4.2.1.
-7. All three tools read the address of their C2 from a page on GitHub.
+9. Its web traffic poses as a cloud library with the User-Agent WorkspaceCloud-SDK/4.2.1. The
+   tools could also read C2 addresses from a page on GitHub, which has since been taken down.
 
 # Indicators
 

@@ -1,0 +1,31 @@
+title: Service Runs A Program Or Batch File From The Public Folder
+id: 4784b7ec-2dad-53c0-8dc3-37fc8e6faac8
+status: experimental
+description: |
+  Detects cmd.exe started by the service manager with a program or batch file below C:\Users\Public.
+  The attacker starts the loader this way, and Pendlock and OpsAgent become SYSTEM this way.
+references:
+  - https://www.bitdefender.com/en-us/blog/businessinsights/pendlock-rust-implant-malware-research
+author: i2d
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1569.002
+  - attack.privilege-escalation
+  - attack.t1134.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\services.exe'
+    Image|endswith: '\cmd.exe'
+    CommandLine|contains: '\Users\Public\'
+  file:
+    CommandLine|contains:
+      - '.bat'
+      - '.exe'
+  condition: selection and file
+falsepositives:
+  - Unknown
+level: high

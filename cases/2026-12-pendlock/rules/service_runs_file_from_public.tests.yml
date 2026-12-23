@@ -1,12 +1,19 @@
 evidence:
+  - 'The service manager starts cmd.exe /c start C:\Users\Public\kcinst.exe as SYSTEM'
   - 'That service runs a batch file: C:\Users\Public plus eight hexadecimal characters'
 positives:
+  - name: loader
+    origin: reconstructed
+    event:
+      Image: 'C:\Windows\System32\cmd.exe'
+      ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'cmd /c start C:\Users\Public\kcinst.exe'
   - name: Pendlock
     origin: reconstructed
     event:
       Image: 'C:\Windows\System32\cmd.exe'
       ParentImage: 'C:\Windows\System32\services.exe'
-      CommandLine: 'cmd.exe /c C:\Users\Public\4fa91c02.bat'
+      CommandLine: 'cmd /c C:\Users\Public\4fa91c02.bat'
   - name: OpsAgent
     origin: reconstructed
     event:
@@ -25,7 +32,7 @@ negatives:
     event:
       Image: 'C:\Windows\System32\cmd.exe'
       ParentImage: 'C:\Windows\System32\services.exe'
-      CommandLine: 'cmd.exe /c type C:\Users\Public\notes.txt'
+      CommandLine: 'cmd /c type C:\Users\Public\notes.txt'
   - name: a user runs a public batch file
     origin: synthetic
     event:
